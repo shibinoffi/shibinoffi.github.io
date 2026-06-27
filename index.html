@@ -3,337 +3,1068 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>LAWCY0FFICIAL — Offensive Security Researcher</title>
+<title>SHIBIN R — Offensive Penetration Tester</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Orbitron:wght@400;700;900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet"/>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap');
-*{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --g:#00ff41;--g2:#00cc33;--g3:#004d14;
-  --r:#ff0000;--o:#ff6b00;--p:#9400d3;
-  --bg:#000;--bg2:#0a0a0a;--bg3:#111;
-  --card:#0d0d0d;--border:#1a1a1a;
-  --text:#e0e0e0;--muted:#666;
+  --g:#00ff41;--g2:#00cc34;--g3:#003d10;
+  --r:#ff2d2d;--o:#ff6b00;--p:#9400d3;--c:#00d4ff;--y:#ffd700;--pk:#ff00ff;
+  --bg:#000;--s1:#060606;--s2:#0c0c0c;
+  --bd:#181818;--bd2:#222;
+  --tx:#e0e0e0;--tm:#777;--td:#333;
+  --fn:'JetBrains Mono',monospace;--fo:'Orbitron',monospace;--fs:'Space Grotesk',sans-serif;
 }
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono',monospace;overflow-x:hidden}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{background:var(--bg);color:var(--tx);font-family:var(--fn);overflow-x:hidden;cursor:none}
+::selection{background:var(--g);color:#000}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:#000}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--g),var(--p))}
 
-/* MATRIX CANVAS */
-#matrix{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;opacity:0.04;pointer-events:none}
+/* ═══ CUSTOM CURSOR ═══ */
+.cursor{position:fixed;width:12px;height:12px;border:1.5px solid var(--g);border-radius:50%;pointer-events:none;z-index:99999;transition:transform .1s;transform:translate(-50%,-50%);mix-blend-mode:difference}
+.cursor-trail{position:fixed;width:4px;height:4px;background:var(--g);border-radius:50%;pointer-events:none;z-index:99998;transform:translate(-50%,-50%);transition:all .08s;opacity:.5}
 
-/* NAV */
-nav{position:fixed;top:0;width:100%;z-index:100;background:rgba(0,0,0,.92);border-bottom:1px solid #00ff4115;backdrop-filter:blur(10px);padding:14px 40px;display:flex;justify-content:space-between;align-items:center}
-.nav-logo{color:var(--g);font-weight:800;font-size:16px;letter-spacing:.1em}
-.nav-links{display:flex;gap:28px}
-.nav-links a{color:var(--muted);text-decoration:none;font-size:12px;letter-spacing:.06em;transition:color .2s}
-.nav-links a:hover{color:var(--g)}
+/* ═══ SCANLINES + NOISE ═══ */
+.scanlines{pointer-events:none;position:fixed;inset:0;z-index:9000;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,255,65,.012) 3px,rgba(0,255,65,.012) 4px);animation:scanmov 12s linear infinite}
+@keyframes scanmov{0%{background-position:0 0}100%{background-position:0 200vh}}
+.vignette{pointer-events:none;position:fixed;inset:0;z-index:8999;
+  background:radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.7) 100%)}
 
-/* HERO */
-.hero{position:relative;z-index:1;min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:80px 20px 40px}
-.hero-inner{max-width:800px}
-.hero-tag{display:inline-block;border:1px solid var(--g);color:var(--g);font-size:11px;padding:4px 14px;border-radius:3px;letter-spacing:.12em;margin-bottom:28px;animation:pulse 2s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
-.hero-name{font-size:clamp(48px,8vw,96px);font-weight:800;color:var(--g);letter-spacing:-.02em;line-height:1;margin-bottom:16px;text-shadow:0 0 40px #00ff4130}
-.hero-title{font-size:clamp(14px,2vw,20px);color:var(--muted);letter-spacing:.08em;margin-bottom:40px}
-#typewriter{color:var(--g);min-height:28px;font-size:15px}
-.cursor{display:inline-block;width:2px;height:16px;background:var(--g);margin-left:2px;animation:blink .8s infinite;vertical-align:middle}
+/* ═══ MATRIX CANVAS ═══ */
+#cv{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.05}
+
+/* ═══ PARTICLES ═══ */
+#particles{position:fixed;inset:0;z-index:1;pointer-events:none}
+
+/* ═══ PROGRESS BAR ═══ */
+#pgbar{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--g),var(--c),var(--p));z-index:9999;width:0%;transition:width .1s;box-shadow:0 0 8px var(--g)}
+
+/* ═══ NAV ═══ */
+nav{position:fixed;top:0;width:100%;z-index:5000;background:rgba(0,0,0,.92);
+  backdrop-filter:blur(24px);border-bottom:1px solid #00ff4115;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:0 clamp(16px,4vw,56px);height:60px}
+.nl{font-family:var(--fo);color:var(--g);font-weight:900;font-size:14px;
+  letter-spacing:.12em;text-decoration:none;position:relative;
+  text-shadow:0 0 20px #00ff4160}
+.nl::after{content:'';position:absolute;bottom:-2px;left:0;width:100%;height:1px;
+  background:var(--g);animation:navline 3s ease-in-out infinite;transform-origin:left}
+@keyframes navline{0%,100%{transform:scaleX(0.3);opacity:.4}50%{transform:scaleX(1);opacity:1}}
+.nr{display:flex;gap:clamp(12px,2.5vw,28px);align-items:center}
+.nr a{color:var(--tm);text-decoration:none;font-size:10.5px;letter-spacing:.1em;
+  text-transform:uppercase;transition:all .2s;position:relative;padding-bottom:2px}
+.nr a::after{content:'';position:absolute;bottom:0;left:0;width:0;height:1px;
+  background:var(--g);transition:width .25s}
+.nr a:hover{color:var(--g)}
+.nr a:hover::after{width:100%}
+.hire-btn{padding:7px 18px;border:1px solid var(--g);color:var(--g);border-radius:2px;
+  font-size:10.5px;font-weight:700;letter-spacing:.1em;transition:all .2s;
+  position:relative;overflow:hidden}
+.hire-btn::before{content:'';position:absolute;inset:0;background:var(--g);
+  transform:translateX(-100%);transition:transform .3s;z-index:-1}
+.hire-btn:hover{color:#000}
+.hire-btn:hover::before{transform:translateX(0)}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--r);
+  animation:pulse-r 1.2s infinite;display:inline-block;margin-right:6px}
+@keyframes pulse-r{0%,100%{box-shadow:0 0 0 0 #ff2d2d60}50%{box-shadow:0 0 0 5px transparent}}
+
+/* ═══ HERO ═══ */
+.hero{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;
+  padding:80px clamp(16px,5vw,60px) 60px;overflow:hidden}
+.hero-bg-grid{position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(#00ff4106 1px,transparent 1px),linear-gradient(90deg,#00ff4106 1px,transparent 1px);
+  background-size:40px 40px;animation:gridfade 4s ease-in-out infinite alternate}
+@keyframes gridfade{0%{opacity:.4}100%{opacity:1}}
+.hero-glow{position:absolute;width:600px;height:600px;border-radius:50%;
+  background:radial-gradient(circle,#00ff4112 0%,transparent 70%);
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  animation:glowpulse 4s ease-in-out infinite}
+@keyframes glowpulse{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.6}
+  50%{transform:translate(-50%,-50%) scale(1.3);opacity:1}}
+
+.htag{display:inline-flex;align-items:center;gap:8px;
+  border:1px solid #00ff4135;background:#00ff410c;
+  color:var(--g);font-size:10.5px;padding:5px 16px;border-radius:2px;
+  letter-spacing:.14em;margin-bottom:28px;animation:tagblink 3s infinite;
+  font-family:var(--fn)}
+@keyframes tagblink{0%,100%{border-color:#00ff4135;box-shadow:none}
+  50%{border-color:#00ff4170;box-shadow:0 0 12px #00ff4120}}
+
+/* GLITCH NAME */
+.hero-name{font-family:var(--fo);font-size:clamp(48px,11vw,130px);font-weight:900;
+  color:#fff;line-height:.9;letter-spacing:-.02em;margin-bottom:8px;
+  position:relative;text-shadow:0 0 60px #00ff4130}
+.hero-name .green{color:var(--g);text-shadow:0 0 40px #00ff4180,0 0 80px #00ff4140}
+.glitch-wrap{position:relative;display:inline-block}
+.glitch-wrap::before,.glitch-wrap::after{content:attr(data-t);position:absolute;
+  inset:0;font-size:inherit;font-weight:inherit;font-family:inherit;
+  letter-spacing:inherit;line-height:inherit;width:100%}
+.glitch-wrap::before{color:#ff2d2d;animation:glitch-a 5s infinite;clip-path:inset(0 0 50% 0)}
+.glitch-wrap::after{color:#00d4ff;animation:glitch-b 5s infinite .15s;clip-path:inset(50% 0 0 0)}
+@keyframes glitch-a{
+  0%,89%,100%{transform:translate(0);opacity:0}
+  90%{transform:translate(-4px,2px);opacity:.8}
+  92%{transform:translate(3px,-1px);opacity:.8}
+  94%{transform:translate(-2px,3px);opacity:.8}
+  96%{transform:translate(0);opacity:0}}
+@keyframes glitch-b{
+  0%,89%,100%{transform:translate(0);opacity:0}
+  90%{transform:translate(4px,-2px);opacity:.8}
+  92%{transform:translate(-3px,1px);opacity:.8}
+  94%{transform:translate(2px,-3px);opacity:.8}
+  96%{transform:translate(0);opacity:0}}
+
+.hero-sub{font-size:clamp(10px,1.4vw,14px);color:var(--tm);letter-spacing:.18em;
+  text-transform:uppercase;margin-bottom:10px;line-height:2}
+.hero-sub b{color:var(--g);font-weight:500}
+.hero-sub2{font-size:clamp(9px,1.1vw,12px);color:var(--td);letter-spacing:.12em;
+  text-transform:uppercase;margin-bottom:32px}
+
+/* TYPEWRITER */
+.tw-wrap{display:flex;align-items:center;justify-content:center;gap:0;
+  font-size:clamp(12px,1.6vw,16px);color:var(--g);min-height:26px;font-weight:500;margin-bottom:40px}
+.tw-prefix{color:var(--tm);margin-right:8px;font-size:.9em}
+#tw{color:var(--g)}
+.tcur{display:inline-block;width:2px;height:1.1em;background:var(--g);
+  margin-left:2px;vertical-align:middle;animation:blink .75s infinite}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
-.hero-btns{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:40px}
-.btn{padding:12px 28px;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;letter-spacing:.08em;border-radius:4px;cursor:pointer;text-decoration:none;transition:all .2s}
-.btn-primary{background:var(--g);color:#000;border:none}
-.btn-primary:hover{background:var(--g2);transform:translateY(-2px)}
-.btn-outline{background:transparent;color:var(--g);border:1px solid var(--g)}
-.btn-outline:hover{background:#00ff4110;transform:translateY(-2px)}
-.scroll-hint{margin-top:60px;color:var(--muted);font-size:11px;animation:bounce 2s infinite}
-@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
 
-/* SECTIONS */
-section{position:relative;z-index:1;padding:80px 40px;max-width:1100px;margin:0 auto}
-.sec-label{font-size:11px;color:var(--g);letter-spacing:.15em;text-transform:uppercase;margin-bottom:8px}
-.sec-title{font-size:clamp(28px,4vw,42px);font-weight:800;color:#fff;margin-bottom:48px;line-height:1.1}
-.divider{width:100%;height:1px;background:linear-gradient(90deg,transparent,var(--g),transparent);margin:0 0 80px;opacity:.3}
+/* HERO BTNS */
+.hbtns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-bottom:48px}
+.btn{font-family:var(--fn);font-size:11px;font-weight:700;letter-spacing:.12em;
+  padding:13px 28px;border-radius:2px;text-decoration:none;cursor:none;
+  transition:all .25s;text-transform:uppercase;position:relative;overflow:hidden}
+.btn::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .3s}
+.btn-g{background:var(--g);color:#000;border:none}
+.btn-g::before{background:linear-gradient(45deg,#00ff41,#00d4ff)}
+.btn-g:hover::before{opacity:1}
+.btn-g:hover{transform:translateY(-3px);box-shadow:0 12px 30px #00ff4140}
+.btn-o{background:transparent;color:var(--g);border:1px solid #00ff4140}
+.btn-o:hover{border-color:var(--g);background:#00ff4108;transform:translateY(-3px);box-shadow:0 8px 24px #00ff4120}
+.btn-r{background:transparent;color:var(--r);border:1px solid #ff2d2d40}
+.btn-r:hover{border-color:var(--r);background:#ff2d2d08;transform:translateY(-3px)}
 
-/* STATS */
-.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:60px}
-.stat-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:24px;text-align:center;position:relative;overflow:hidden}
-.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--g)}
-.stat-num{font-size:40px;font-weight:800;color:var(--g);line-height:1}
-.stat-label{font-size:11px;color:var(--muted);margin-top:6px;letter-spacing:.06em}
+/* SCROLL HINT */
+.scroll-hint{display:flex;flex-direction:column;align-items:center;gap:6px;
+  color:var(--td);font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;animation:scrollb 2.5s infinite}
+@keyframes scrollb{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(10px);opacity:.9}}
+.scroll-line{width:1px;height:40px;background:linear-gradient(var(--g),transparent)}
 
-/* PROJECTS */
-.projects-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
-.proj-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:28px;transition:border-color .2s,transform .2s;position:relative;overflow:hidden}
-.proj-card::after{content:'';position:absolute;inset:0;border-radius:12px;opacity:0;transition:opacity .3s;pointer-events:none}
-.proj-card:hover{transform:translateY(-4px)}
-.proj-card:hover::after{opacity:1}
-.proj-card.green{--ac:var(--g)}.proj-card.red{--ac:var(--r)}.proj-card.blue{--ac:#4285F4}.proj-card.orange{--ac:var(--o)}.proj-card.purple{--ac:var(--p)}.proj-card.cyan{--ac:#00BFFF}
-.proj-card:hover{border-color:var(--ac)}
-.proj-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
-.proj-icon{font-size:24px;line-height:1}
-.proj-tag{font-size:9px;padding:3px 8px;border-radius:3px;background:#111;color:var(--ac);border:1px solid currentColor;letter-spacing:.06em}
-.proj-name{font-size:18px;font-weight:800;color:#fff;margin-bottom:8px}
-.proj-desc{font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:16px}
-.proj-tech{display:flex;flex-wrap:wrap;gap:6px}
-.tech-pill{font-size:10px;padding:3px 8px;background:#111;border:1px solid #222;border-radius:3px;color:#888}
-.proj-link{display:inline-flex;align-items:center;gap:6px;margin-top:16px;color:var(--ac);font-size:12px;text-decoration:none;font-weight:700;letter-spacing:.06em;transition:opacity .2s}
-.proj-link:hover{opacity:.7}
+/* ═══ STATS BAR ═══ */
+.statsbar{position:relative;z-index:2;background:var(--s1);
+  border-top:1px solid var(--bd);border-bottom:1px solid var(--bd)}
+.stats-inner{max-width:1300px;margin:0 auto;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.stat{padding:22px 16px;text-align:center;border-right:1px solid var(--bd);
+  position:relative;overflow:hidden;transition:background .3s}
+.stat:hover{background:#00ff4105}
+.stat:last-child{border-right:none}
+.stat::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--g),transparent);
+  opacity:0;transition:opacity .3s}
+.stat:hover::before{opacity:1}
+.stat-n{font-family:var(--fo);font-size:32px;font-weight:900;color:var(--g);
+  line-height:1;text-shadow:0 0 20px #00ff4160}
+.stat-l{font-size:9.5px;color:var(--tm);letter-spacing:.1em;text-transform:uppercase;margin-top:5px}
 
-/* CERTS */
-.certs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-.cert-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;display:flex;gap:14px;align-items:flex-start;transition:border-color .2s}
-.cert-card:hover{border-color:var(--ac)}
-.cert-badge{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0}
-.cert-body{}
-.cert-name{font-size:12px;font-weight:700;color:#fff;line-height:1.3;margin-bottom:3px}
-.cert-issuer{font-size:10px;color:var(--muted)}
-.cert-date{font-size:10px;color:var(--g);margin-top:2px}
+/* ═══ SECTION ═══ */
+.sec{position:relative;z-index:2;padding:90px clamp(16px,5vw,64px);max-width:1300px;margin:0 auto}
+.sec-eye{font-size:9.5px;color:var(--g);letter-spacing:.2em;text-transform:uppercase;
+  margin-bottom:8px;opacity:.7;font-family:var(--fn)}
+.sec-h{font-family:var(--fo);font-size:clamp(26px,4vw,52px);font-weight:900;
+  color:#fff;line-height:1;margin-bottom:14px;letter-spacing:-.01em}
+.sec-h span{color:var(--g);text-shadow:0 0 30px #00ff4150}
+.sec-sub{font-size:12px;color:var(--tm);margin-bottom:52px;font-family:var(--fs);line-height:1.6;max-width:600px}
 
-/* SKILLS */
-.skills-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
-.skill-bar{margin-bottom:4px}
-.skill-label-row{display:flex;justify-content:space-between;margin-bottom:6px}
-.skill-name{font-size:12px;color:var(--text)}
-.skill-pct{font-size:12px;color:var(--g);font-weight:700}
-.bar-track{height:5px;background:#1a1a1a;border-radius:3px;overflow:hidden}
-.bar-fill{height:100%;border-radius:3px;background:var(--g);width:0;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+/* SCANLINE DIV */
+.sdiv{height:1px;background:linear-gradient(90deg,transparent,var(--g3) 20%,var(--g) 50%,var(--g3) 80%,transparent);opacity:.4}
 
-/* TOOLS CLOUD */
-.tools-cloud{display:flex;flex-wrap:wrap;gap:10px}
-.tool-badge{padding:7px 14px;border:1px solid #1a1a1a;border-radius:4px;font-size:11px;color:#999;letter-spacing:.05em;transition:all .2s;cursor:default}
-.tool-badge:hover{border-color:var(--g);color:var(--g);background:#00ff4108}
+/* ═══ ABOUT ═══ */
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+@media(max-width:800px){.about-grid{grid-template-columns:1fr}}
+.about-text{font-size:13px;color:var(--tm);line-height:1.9;font-family:var(--fs)}
+.about-text p{margin-bottom:14px}
+.about-text strong{color:#ccc;font-weight:500}
 
-/* CONTACT */
-.contact-row{display:flex;flex-wrap:wrap;gap:16px}
-.contact-link{display:flex;align-items:center;gap:10px;padding:14px 20px;background:var(--card);border:1px solid var(--border);border-radius:10px;text-decoration:none;color:var(--text);font-size:13px;transition:all .2s;flex:1;min-width:200px}
-.contact-link:hover{border-color:var(--ac);color:var(--ac)}
-.contact-link .icon{font-size:18px}
+/* TERMINAL */
+.terminal{background:#030303;border:1px solid #1a1a1a;border-radius:8px;overflow:hidden;
+  box-shadow:0 0 40px #00ff4108,inset 0 0 20px #00000080}
+.t-bar{background:#0a0a0a;padding:10px 16px;display:flex;align-items:center;gap:7px;
+  border-bottom:1px solid #161616}
+.t-dot{width:11px;height:11px;border-radius:50%}
+.t-title{color:#444;font-size:11px;margin-left:8px}
+.t-body{padding:18px 20px;font-size:11.5px;line-height:2.1;color:#555;min-height:200px}
+.g{color:var(--g)}.w{color:#bbb}.r{color:var(--r)}.y{color:var(--y)}.c{color:var(--c)}.p{color:var(--p)}
 
-/* FOOTER */
-footer{text-align:center;padding:40px 20px;border-top:1px solid #00ff4115;color:var(--muted);font-size:11px;letter-spacing:.06em;position:relative;z-index:1}
-footer span{color:var(--g)}
+/* ACARD */
+.acards{display:flex;flex-direction:column;gap:10px}
+.acard{background:var(--s1);border:1px solid var(--bd);border-radius:6px;
+  padding:16px 18px;display:flex;align-items:center;gap:14px;
+  transition:all .25s;position:relative;overflow:hidden}
+.acard::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;
+  background:var(--ac,var(--g));opacity:0;transition:opacity .3s}
+.acard:hover{border-color:var(--ac,var(--g));background:#00ff4104;transform:translateX(4px)}
+.acard:hover::before{opacity:1}
+.acard-ico{font-size:20px;width:36px;text-align:center;flex-shrink:0}
+.acard-t{font-size:12px;font-weight:700;color:#ddd;margin-bottom:2px}
+.acard-s{font-size:10.5px;color:var(--tm)}
 
-/* SCROLL REVEAL */
-.reveal{opacity:0;transform:translateY(30px);transition:opacity .6s,transform .6s}
-.reveal.visible{opacity:1;transform:translateY(0)}
+/* ═══ PROJECTS ═══ */
+.proj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:18px}
+@media(max-width:600px){.proj-grid{grid-template-columns:1fr}}
+.pcard{background:var(--s1);border:1px solid var(--bd);border-radius:10px;
+  padding:28px;position:relative;overflow:hidden;
+  transition:transform .3s,border-color .3s,box-shadow .3s}
+.pcard::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:var(--pc);opacity:.5;transition:opacity .3s,box-shadow .3s}
+.pcard::after{content:'';position:absolute;inset:0;border-radius:10px;
+  background:radial-gradient(ellipse at top left,color-mix(in srgb,var(--pc) 6%,transparent),transparent 60%);
+  opacity:0;transition:opacity .4s;pointer-events:none}
+.pcard:hover{transform:translateY(-6px);border-color:var(--pc);box-shadow:0 20px 60px color-mix(in srgb,var(--pc) 15%,transparent)}
+.pcard:hover::before{opacity:1;box-shadow:0 0 20px var(--pc)}
+.pcard:hover::after{opacity:1}
+.pc-num{font-family:var(--fo);font-size:9px;color:var(--pc);letter-spacing:.2em;
+  margin-bottom:12px;opacity:.7}
+.pc-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;gap:8px}
+.pc-ico{font-size:28px;flex-shrink:0}
+.pc-tags{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
+.ptag-sm{font-size:8.5px;padding:2px 7px;border-radius:2px;background:#111;
+  border:1px solid #1e1e1e;color:#555;letter-spacing:.04em}
+.pc-name{font-family:var(--fo);font-size:18px;font-weight:900;color:#fff;
+  margin-bottom:8px;letter-spacing:.02em}
+.pc-desc{font-size:12px;color:#666;line-height:1.75;margin-bottom:16px;font-family:var(--fs)}
+.pc-feats{list-style:none;margin-bottom:18px}
+.pc-feats li{font-size:11px;color:#555;padding:3.5px 0;display:flex;gap:8px;line-height:1.5}
+.pc-feats li::before{content:'›';color:var(--pc);font-size:14px;flex-shrink:0;margin-top:-1px}
+.pc-tech{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:18px}
+.ptag{font-size:9.5px;padding:3px 9px;border-radius:2px;background:#0a0a0a;
+  border:1px solid #1a1a1a;color:#555}
+.pc-link{display:inline-flex;align-items:center;gap:7px;color:var(--pc);
+  font-size:11px;font-weight:700;letter-spacing:.1em;text-decoration:none;
+  text-transform:uppercase;transition:opacity .2s;position:relative}
+.pc-link::after{content:'';position:absolute;bottom:-2px;left:0;width:0;height:1px;
+  background:var(--pc);transition:width .25s}
+.pc-link:hover::after{width:100%}
+
+/* ═══ CERTS ═══ */
+.cert-group{margin-bottom:44px}
+.cg-head{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.cg-label{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);white-space:nowrap}
+.cg-line{flex:1;height:1px;background:var(--bd)}
+.certs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:9px}
+.ccard{background:var(--s1);border:1px solid var(--bd);border-radius:7px;
+  padding:15px 17px;display:flex;gap:12px;align-items:flex-start;
+  transition:all .2s;position:relative;overflow:hidden}
+.ccard::before{content:'';position:absolute;inset:0;border-radius:7px;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--cc) 4%,transparent),transparent 60%);
+  opacity:0;transition:opacity .3s}
+.ccard:hover{border-color:var(--cc);transform:translateX(3px)}
+.ccard:hover::before{opacity:1}
+.cc-badge{width:38px;height:38px;border-radius:6px;display:flex;align-items:center;
+  justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;
+  border:1px solid color-mix(in srgb,var(--cc) 40%,transparent)}
+.cc-body{}
+.cc-name{font-size:12px;font-weight:600;color:#ccc;line-height:1.35;margin-bottom:2px}
+.cc-meta{font-size:10px;color:var(--tm)}
+.cc-date{font-size:10px;color:var(--cc);margin-top:2px;font-weight:500}
+
+/* ═══ SKILLS ═══ */
+.skills-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px 48px}
+.skill-row{margin-bottom:16px}
+.skill-top{display:flex;justify-content:space-between;margin-bottom:6px}
+.sk-name{font-size:11.5px;color:var(--tx)}
+.sk-pct{font-size:11.5px;color:var(--g);font-weight:700}
+.bar{height:3px;background:#111;border-radius:2px;overflow:hidden;position:relative}
+.bar::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent,transparent 4px,#00000040 4px,#00000040 5px)}
+.bar-f{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--g3),var(--g));
+  width:0;transition:width 1.6s cubic-bezier(.4,0,.2,1);
+  box-shadow:0 0 6px var(--g);position:relative}
+
+/* SKILL TAGS CLOUD */
+.stags{display:flex;flex-wrap:wrap;gap:6px}
+.stag{font-size:9.5px;padding:4px 10px;border-radius:2px;background:#080808;
+  border:1px solid #161616;color:var(--td);transition:all .18s;cursor:default;letter-spacing:.03em}
+.stag:hover{color:var(--g);border-color:#00ff4130;background:#00ff4106;
+  box-shadow:0 0 8px #00ff4115}
+
+/* ═══ TOOLS ═══ */
+.tools-cat{margin-bottom:28px}
+.tc-label{font-size:9px;color:var(--tm);letter-spacing:.16em;text-transform:uppercase;
+  margin-bottom:10px;padding:0 2px;display:flex;align-items:center;gap:10px}
+.tc-label::after{content:'';flex:1;height:1px;background:var(--bd)}
+.tools-wrap{display:flex;flex-wrap:wrap;gap:6px}
+.tool{font-size:10px;padding:5px 11px;background:#060606;border:1px solid var(--bd);
+  border-radius:2px;color:var(--td);transition:all .16s;cursor:default;letter-spacing:.03em}
+.tool:hover{color:var(--g);border-color:#00ff4125;background:#00ff4106;
+  box-shadow:0 0 10px #00ff4115}
+.tool.mine{color:#444;border-color:#333}
+.tool.mine:hover{color:var(--y);border-color:var(--y);box-shadow:0 0 10px #ffd70025}
+
+/* ═══ EDUCATION ═══ */
+.edu-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.ecard{background:var(--s1);border:1px solid var(--bd);border-left:2px solid var(--ec);
+  border-radius:6px;padding:24px 22px;transition:transform .25s,box-shadow .25s}
+.ecard:hover{transform:translateX(5px);box-shadow:-4px 0 20px color-mix(in srgb,var(--ec) 20%,transparent)}
+.e-yr{font-size:10px;color:var(--tm);letter-spacing:.1em;margin-bottom:8px}
+.e-deg{font-size:15px;font-weight:700;color:#fff;margin-bottom:4px;font-family:var(--fs)}
+.e-inst{font-size:11.5px;color:var(--tm)}
+
+/* ═══ TIMELINE ═══ */
+.timeline{position:relative;padding-left:24px}
+.timeline::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:1px;
+  background:linear-gradient(var(--g),var(--p),var(--c))}
+.tl-item{position:relative;margin-bottom:32px}
+.tl-item::before{content:'';position:absolute;left:-28px;top:8px;width:9px;height:9px;
+  border-radius:50%;background:var(--g);border:2px solid #000;
+  box-shadow:0 0 10px var(--g)}
+.tl-year{font-size:10px;color:var(--g);letter-spacing:.12em;margin-bottom:5px}
+.tl-title{font-size:14px;font-weight:700;color:#fff;margin-bottom:3px;font-family:var(--fs)}
+.tl-sub{font-size:11.5px;color:var(--tm)}
+
+/* ═══ CONTACT ═══ */
+.contact-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.clink{display:flex;align-items:center;gap:14px;padding:18px 20px;
+  background:var(--s1);border:1px solid var(--bd);border-radius:7px;
+  text-decoration:none;color:var(--tx);transition:all .25s;position:relative;overflow:hidden}
+.clink::before{content:'';position:absolute;inset:0;opacity:0;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--cl) 6%,transparent),transparent);
+  transition:opacity .3s}
+.clink:hover{border-color:var(--cl);transform:translateY(-3px);
+  box-shadow:0 10px 30px color-mix(in srgb,var(--cl) 15%,transparent)}
+.clink:hover::before{opacity:1}
+.cl-ico{font-size:22px;width:38px;text-align:center;flex-shrink:0}
+.cl-txt{font-size:12px;font-weight:600;color:#aaa;transition:color .2s;display:block}
+.clink:hover .cl-txt{color:var(--cl)}
+.cl-sub{font-size:10px;color:var(--tm);margin-top:2px;display:block}
+
+/* STATUS PILLS */
+.status-pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.spill{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;
+  border-radius:2px;font-size:10.5px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;border:1px solid}
+.spill-g{color:var(--g);border-color:#00ff4130;background:#00ff4108}
+.spill-r{color:var(--r);border-color:#ff2d2d30;background:#ff2d2d08}
+.spill-y{color:var(--y);border-color:#ffd70030;background:#ffd70008}
+.spill-p{color:var(--p);border-color:#9400d330;background:#9400d308}
+.spill-dot{width:6px;height:6px;border-radius:50%;background:currentColor;animation:blink .9s infinite}
+
+/* ═══ FOOTER ═══ */
+footer{position:relative;z-index:2;text-align:center;
+  padding:48px 24px 36px;border-top:1px solid var(--bd);background:var(--s1)}
+.f-name{font-family:var(--fo);font-size:clamp(28px,5vw,52px);font-weight:900;
+  color:var(--g);letter-spacing:-.01em;text-shadow:0 0 40px #00ff4140;margin-bottom:8px}
+.f-sub{font-size:11px;color:var(--td);letter-spacing:.1em;text-transform:uppercase;margin-bottom:20px}
+.f-links{display:flex;gap:24px;justify-content:center;flex-wrap:wrap;margin-bottom:20px}
+.f-links a{color:var(--td);text-decoration:none;font-size:11px;letter-spacing:.06em;
+  transition:color .2s;text-transform:uppercase}
+.f-links a:hover{color:var(--g)}
+.f-copy{font-size:10px;color:#222;letter-spacing:.08em}
+
+/* ═══ ANIMATIONS ═══ */
+.rv{opacity:0;transform:translateY(32px);transition:opacity .7s,transform .7s}
+.rv.vi{opacity:1;transform:translateY(0)}
+.rv-l{opacity:0;transform:translateX(-24px);transition:opacity .6s,transform .6s}
+.rv-l.vi{opacity:1;transform:translateX(0)}
+.rv-r{opacity:0;transform:translateX(24px);transition:opacity .6s,transform .6s}
+.rv-r.vi{opacity:1;transform:translateX(0)}
+.rv-s{opacity:0;transform:scale(.95);transition:opacity .5s,transform .5s}
+.rv-s.vi{opacity:1;transform:scale(1)}
+
+/* STAGGER CHILDREN */
+.stagger>.rv:nth-child(1){transition-delay:.05s}
+.stagger>.rv:nth-child(2){transition-delay:.1s}
+.stagger>.rv:nth-child(3){transition-delay:.15s}
+.stagger>.rv:nth-child(4){transition-delay:.2s}
+.stagger>.rv:nth-child(5){transition-delay:.25s}
+.stagger>.rv:nth-child(6){transition-delay:.3s}
+.stagger>.rv:nth-child(7){transition-delay:.35s}
+.stagger>.rv:nth-child(8){transition-delay:.4s}
+
+/* GLITCH SECTION HEADERS */
+.ghdr{position:relative}
+.ghdr::before{content:attr(data-t);position:absolute;left:2px;top:0;
+  color:var(--r);opacity:0;animation:hdrglitch 8s infinite 2s}
+.ghdr::after{content:attr(data-t);position:absolute;left:-2px;top:0;
+  color:var(--c);opacity:0;animation:hdrglitch 8s infinite 2.1s}
+@keyframes hdrglitch{0%,97%,100%{opacity:0;transform:translate(0)}
+  98%{opacity:.7;transform:translate(-3px,1px)}
+  99%{opacity:.7;transform:translate(3px,-1px)}}
+
+/* FLOATING PARTICLES */
+.fp{position:absolute;pointer-events:none;border-radius:50%;
+  animation:floatp linear infinite;opacity:0}
+@keyframes floatp{
+  0%{transform:translateY(0) translateX(0);opacity:0}
+  10%{opacity:1}
+  90%{opacity:.5}
+  100%{transform:translateY(-100vh) translateX(var(--dx,0px));opacity:0}}
+
+/* HEXGRID BG */
+.hexbg{position:absolute;inset:0;pointer-events:none;overflow:hidden;opacity:.06;z-index:0}
+
+/* NEON BORDER CARD */
+.neon-card{position:relative;background:var(--s1);border-radius:10px;padding:28px;overflow:hidden}
+.neon-card::before{content:'';position:absolute;inset:-1px;border-radius:11px;
+  background:linear-gradient(45deg,var(--g),var(--c),var(--p),var(--g));
+  background-size:300% 300%;animation:neongrad 4s linear infinite;z-index:-1}
+.neon-card::after{content:'';position:absolute;inset:1px;border-radius:9px;background:var(--s1);z-index:0}
+.neon-inner{position:relative;z-index:1}
+@keyframes neongrad{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+
+/* RADAR CANVAS */
+#radarCanvas{display:block;margin:0 auto}
+
+/* RESPONSIVE */
+@media(max-width:640px){.nr a:not(.hire-btn){display:none}.about-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 
-<canvas id="matrix"></canvas>
+<!-- CURSOR -->
+<div class="cursor" id="cur"></div>
+<div class="cursor-trail" id="curT"></div>
 
+<!-- OVERLAYS -->
+<div class="scanlines"></div>
+<div class="vignette"></div>
+<div id="pgbar"></div>
+
+<!-- MATRIX -->
+<canvas id="cv"></canvas>
+<canvas id="particles"></canvas>
+
+<!-- NAV -->
 <nav>
-  <div class="nav-logo">☠ LAWCY OFFICIAL</div>
-  <div class="nav-links">
+  <a class="nl" href="#">SHIBIN<span style="color:#fff"> R</span></a>
+  <div class="nr">
     <a href="#about">About</a>
-    <a href="#projects">Projects</a>
+    <a href="#projects">Arsenal</a>
     <a href="#certs">Certs</a>
     <a href="#skills">Skills</a>
+    <a href="#tools">Tools</a>
     <a href="#contact">Contact</a>
+    <a class="hire-btn" href="mailto:shibin.r.offi@gmail.com"><span class="status-dot"></span>Hire Me</a>
   </div>
 </nav>
 
-<div class="hero">
-  <div class="hero-inner">
-    <div class="hero-tag">● ACTIVELY HUNTING — DO NOT ENGAGE</div>
-    <div class="hero-name">LAWCY0FFICIAL</div>
-    <div class="hero-title">SHIBIN R — OFFENSIVE PENETRATION TESTER · CYBERSECURITY RESEARCHER</div>
-    <div id="typewriter"></div><span class="cursor"></span>
-    <div class="hero-btns">
-      <a href="#projects" class="btn btn-primary">View Arsenal</a>
-      <a href="https://github.com/lawcy0fficial" class="btn btn-outline" target="_blank">GitHub</a>
-      <a href="https://linkedin.com/in/shibin-0fficial" class="btn btn-outline" target="_blank">LinkedIn</a>
-    </div>
-    <div class="scroll-hint">▼ scroll to infiltrate</div>
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-grid"></div>
+  <div class="hero-glow"></div>
+
+  <div class="htag rv">
+    <span class="status-dot"></span>
+    ACTIVELY HUNTING — DO NOT ENGAGE — KERALA, INDIA
+  </div>
+
+  <h1 class="hero-name rv">
+    <span class="glitch-wrap" data-t="SHIBIN">SHIBIN</span>
+    <span class="green"> R</span>
+  </h1>
+
+  <div class="hero-sub rv">
+    <b>Offensive Penetration Tester</b> · Cybersecurity Researcher · Ethical Hacker
+  </div>
+  <div class="hero-sub2 rv">Bug Bounty Hunter · Red Team Operator · Security Tool Engineer</div>
+
+  <div class="tw-wrap rv">
+    <span class="tw-prefix">root@kali:~$</span>
+    <span id="tw"></span><span class="tcur"></span>
+  </div>
+
+  <div class="hbtns rv">
+    <a href="#projects" class="btn btn-g">☠ View Arsenal</a>
+    <a href="https://github.com/lawcy0fficial" target="_blank" class="btn btn-o">⌨ GitHub</a>
+    <a href="https://linkedin.com/in/shibin-0fficial" target="_blank" class="btn btn-o">◈ LinkedIn</a>
+    <a href="mailto:shibin.r.offi@gmail.com" class="btn btn-r">✉ Contact</a>
+  </div>
+
+  <div class="scroll-hint rv">
+    <div class="scroll-line"></div>
+    <span>scroll to infiltrate</span>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="statsbar">
+  <div class="stats-inner stagger">
+    <div class="stat rv"><div class="stat-n" data-count="6">0</div><div class="stat-l">Tools Built</div></div>
+    <div class="stat rv"><div class="stat-n" data-count="14">0</div><div class="stat-l">Certifications</div></div>
+    <div class="stat rv"><div class="stat-n" data-count="287">0</div><div class="stat-l">Detection Rules</div></div>
+    <div class="stat rv"><div class="stat-n" data-count="100">0</div><div class="stat-l">+ Arsenal Tools</div></div>
+    <div class="stat rv"><div class="stat-n" data-count="40">0</div><div class="stat-l">+ Cloud Sigs</div></div>
+    <div class="stat rv"><div class="stat-n" data-count="50">0</div><div class="stat-l">+ Skill Domains</div></div>
+    <div class="stat rv"><div class="stat-n" data-count="12">0</div><div class="stat-l">Recon Sources</div></div>
+    <div class="stat rv"><div class="stat-n">∞</div><div class="stat-l">Curiosity</div></div>
   </div>
 </div>
+<div class="sdiv"></div>
 
-<div class="divider"></div>
+<!-- ABOUT -->
+<section class="sec" id="about">
+  <div class="rv"><div class="sec-eye">// operator profile</div>
+  <h2 class="sec-h ghdr" data-t="About the Operator">About the <span>Operator</span></h2>
+  <p class="sec-sub">Aspiring offensive security professional with a solid technical foundation. Building tools. Breaking systems. Doing it ethically.</p></div>
+  <div class="about-grid">
+    <div>
+      <div class="about-text rv">
+        <p>Aspiring <strong>Offensive Security and Penetration Testing</strong> professional with a solid technical foundation in Ethical Hacking, Web Application Security, VAPT, and Cybersecurity Operations.</p>
+        <p>Practical experience conducting security assessments against <strong>web applications, APIs, and network environments</strong> using Burp Suite, Metasploit, Nmap, OWASP ZAP, OpenVAS, Nikto, Searchsploit, and OSINT frameworks.</p>
+        <p>Knowledgeable in identifying, analyzing, and validating vulnerabilities including <strong>SQLi, XSS, CSRF, CORS misconfigurations, authentication and authorization flaws</strong>, and configuration weaknesses.</p>
+        <p>Experienced in <strong>Linux and Kali Linux</strong> environments, leveraging scripting and automation for reconnaissance, enumeration, and vulnerability assessment. Passionate about CTFs, personal projects, and bug bounty.</p>
+        <p><strong>Cisco Certified Ethical Hacker</strong> with a strong analytical mindset, excellent problem-solving abilities, and commitment to helping organizations strengthen their security posture.</p>
+      </div>
+      <div class="acards rv" style="margin-top:24px">
+        <div class="acard" style="--ac:#00ff41"><div class="acard-ico">☠</div><div><div class="acard-t">6 Original Offensive Tools</div><div class="acard-s">CHAATHAN · MINNAL · LawCybug-PRO · LX-DORK · LawCypen · LX-BOT</div></div></div>
+        <div class="acard" style="--ac:#ffd700"><div class="acard-ico">🏅</div><div><div class="acard-t">14 Verified Certifications</div><div class="acard-s">Cisco · Cybrary · EC-Council · HP · School of AI / Udemy</div></div></div>
+        <div class="acard" style="--ac:#00d4ff"><div class="acard-ico">🌐</div><div><div class="acard-t">Live Portfolio</div><div class="acard-s">lawcy0fficial.github.io — GitHub Pages</div></div></div>
+        <div class="acard" style="--ac:#9400d3"><div class="acard-ico">🎯</div><div><div class="acard-t">Bug Bounty Hunter</div><div class="acard-s">Web · Android · APIs · Subdomain Takeover specialist</div></div></div>
+        <div class="acard" style="--ac:#ff6b00"><div class="acard-ico">📺</div><div><div class="acard-t">@lawyercyberry — YouTube</div><div class="acard-s">Security education and research content</div></div></div>
+      </div>
+    </div>
+    <div>
+      <div class="terminal rv">
+        <div class="t-bar">
+          <div class="t-dot" style="background:#ff5f57"></div>
+          <div class="t-dot" style="background:#ffbd2e"></div>
+          <div class="t-dot" style="background:#28ca41"></div>
+          <span class="t-title">shibin@kali — bash — 80×24</span>
+        </div>
+        <div class="t-body">
+<span class="g">┌──(</span><span class="w">shibin</span><span class="g">㉿kali)</span><span class="w">-[~]</span><br>
+<span class="g">└─$</span> <span class="w">./chaathan.py -d target.com --fast --threads 100</span><br>
+<span class="g">[+]</span> <span>Initializing 12 enumeration sources...</span><br>
+<span class="g">[+]</span> <span>CT Logs · OTX · VirusTotal · Wayback · DNSx · Subfinder</span><br>
+<span class="g">[+]</span> <span>Subdomains discovered: 847 | Active: 312</span><br>
+<span class="r">[!] CRITICAL [CVSS:9.2]</span> <span class="w">staging.target.com → defunct-bucket.s3.amazonaws.com</span><br>
+<span class="r">[!] CRITICAL [CVSS:8.7]</span> <span class="w">dev.target.com → old-app.herokuapp.com</span><br>
+<span class="y">[*]</span> <span>Report saved: chaathan_report_target-com.html</span><br>
+<br>
+<span class="g">┌──(</span><span class="w">shibin</span><span class="g">㉿kali)</span><span class="w">-[~]</span><br>
+<span class="g">└─$</span> <span class="w">burpsuite --extension LawCybug-PRO.jar</span><br>
+<span class="g">[+]</span> <span>16 active hunters armed · 7 passive analyzers loaded</span><br>
+<span class="g">[+]</span> <span>287 detection rules across 4 packs initialized</span><br>
+<span class="y">[*]</span> <span class="y">SQLi detected — boolean-blind confirmed [/api/v1/user?id=1]</span><br>
+<span class="r">[!]</span> <span class="r">XSS reflected — context: attribute — payload confirmed</span><br>
+<br>
+<span class="g">└─$</span> <span id="tw2"></span><span class="tcur" style="opacity:.5;animation-delay:.4s"></span>
+        </div>
+      </div>
 
-<section id="about">
-  <div class="reveal">
-    <div class="sec-label">// operator profile</div>
-    <div class="sec-title">About the Operator</div>
-    <div class="stats-grid">
-      <div class="stat-card"><div class="stat-num">6</div><div class="stat-label">Custom Offensive Tools</div></div>
-      <div class="stat-card"><div class="stat-num">14</div><div class="stat-label">Certifications</div></div>
-      <div class="stat-card"><div class="stat-num">287</div><div class="stat-label">Bundled Detection Rules</div></div>
-      <div class="stat-card"><div class="stat-num">40+</div><div class="stat-label">Cloud Service Signatures</div></div>
-      <div class="stat-card"><div class="stat-num">5+</div><div class="stat-label">Years Self-Learning</div></div>
-    </div>
-    <p style="color:var(--muted);line-height:1.8;font-size:14px;max-width:700px">Enthusiastic, detail-oriented offensive security researcher with a strong foundation in cybersecurity principles, ethical hacking, and vulnerability assessment. Hands-on with Metasploit, Burp Suite Pro, and Nmap — and the creator of 6 original offensive tools. Certified across Cisco, Cybrary, EC-Council, HP, and School of AI. Committed to continuous learning and responsible disclosure.</p>
-  </div>
-</section>
-
-<div class="divider"></div>
-
-<section id="projects">
-  <div class="reveal">
-    <div class="sec-label">// weapon manifest</div>
-    <div class="sec-title">Arsenal — 6 Tools</div>
-  </div>
-  <div class="projects-grid">
-    <div class="proj-card green reveal">
-      <div class="proj-header"><span class="proj-icon">🔥</span><span class="proj-tag">PYTHON · ENTERPRISE</span></div>
-      <div class="proj-name">CHAATHAN</div>
-      <div class="proj-desc">Enterprise subdomain takeover scanner — 12 parallel enumeration sources, 40+ cloud service signatures, CVSS scoring, interactive HTML reports. Not just a scanner: a complete subdomain intelligence platform.</div>
-      <div class="proj-tech"><span class="tech-pill">Python 3.8+</span><span class="tech-pill">100 threads</span><span class="tech-pill">SQLite</span><span class="tech-pill">Zero deps</span><span class="tech-pill">CI/CD ready</span></div>
-      <a href="https://github.com/lawcy0fficial/CHAATHAN" class="proj-link" target="_blank">→ VIEW ON GITHUB</a>
-    </div>
-    <div class="proj-card red reveal">
-      <div class="proj-header"><span class="proj-icon">🕷️</span><span class="proj-tag">JAVA · BURP EXTENSION</span></div>
-      <div class="proj-name">LawCybug-PRO</div>
-      <div class="proj-desc">Enterprise Burp Suite extension — 16 active hunters, 7 passive detectors, 287 bundled JSON rules across 4 packs. ~3,500 lines of raw Java on Montoya API. Not a scanner. A predator.</div>
-      <div class="proj-tech"><span class="tech-pill">Java 17+</span><span class="tech-pill">Montoya API</span><span class="tech-pill">287 rules</span><span class="tech-pill">0 deps</span></div>
-      <a href="https://github.com/lawcy0fficial/LawCybug-PRO" class="proj-link" target="_blank">→ VIEW ON GITHUB</a>
-    </div>
-    <div class="proj-card blue reveal">
-      <div class="proj-header"><span class="proj-icon">🌐</span><span class="proj-tag">JAVASCRIPT · CHROME EXT</span></div>
-      <div class="proj-name">LawCypen</div>
-      <div class="proj-desc">Burp Suite built inside Chrome DevTools. HTTP History, Repeater, Scope, and passive analysis — JWT, GraphQL, IDOR, secrets scanner, WebSocket capture. No proxy needed.</div>
-      <div class="proj-tech"><span class="tech-pill">JavaScript</span><span class="tech-pill">Chrome API</span><span class="tech-pill">AGPL 3.0</span></div>
-      <a href="https://github.com/lawcy0fficial/LawCypen" class="proj-link" target="_blank">→ VIEW ON GITHUB</a>
-    </div>
-    <div class="proj-card orange reveal">
-      <div class="proj-header"><span class="proj-icon">⚡</span><span class="proj-tag">C++ · RED TEAM</span></div>
-      <div class="proj-name">MINNAL</div>
-      <div class="proj-desc">Ultra enterprise red team framework — a fundamental rethinking of network stress testing. Not just "send packets fast." Full post-exploitation, lateral movement, credential harvesting, and reporting.</div>
-      <div class="proj-tech"><span class="tech-pill">C++</span><span class="tech-pill">High Performance</span><span class="tech-pill">Red Team</span></div>
-      <a href="https://github.com/lawcy0fficial/MINNAL" class="proj-link" target="_blank">→ VIEW ON GITHUB</a>
-    </div>
-    <div class="proj-card purple reveal">
-      <div class="proj-header"><span class="proj-icon">🔍</span><span class="proj-tag">JAVASCRIPT · OSINT</span></div>
-      <div class="proj-name">LX-DORK</div>
-      <div class="proj-desc">Next-gen Google dorking and OSINT framework. 187+ curated dork categories, integrated recon browser, GitHub wordlist manager. Zero external dependencies. Built for professionals.</div>
-      <div class="proj-tech"><span class="tech-pill">JavaScript</span><span class="tech-pill">187+ dorks</span><span class="tech-pill">Zero deps</span></div>
-      <a href="https://github.com/lawcy0fficial/LX-DORK" class="proj-link" target="_blank">→ VIEW ON GITHUB</a>
-    </div>
-    <div class="proj-card cyan reveal">
-      <div class="proj-header"><span class="proj-icon">🤖</span><span class="proj-tag">PYTHON · AUTOMATION</span></div>
-      <div class="proj-name">LX-BOT</div>
-      <div class="proj-desc">Security testing automation framework designed exclusively for authorized assessments. Modular task execution, customizable scan configurations, report integration.</div>
-      <div class="proj-tech"><span class="tech-pill">Python</span><span class="tech-pill">Modular</span><span class="tech-pill">Auth only</span></div>
-      <a href="https://github.com/lawcy0fficial/LX-BOT" class="proj-link" target="_blank">→ VIEW ON GITHUB</a>
+      <!-- MINI RADAR -->
+      <div class="rv" style="margin-top:16px;background:var(--s1);border:1px solid var(--bd);border-radius:8px;padding:20px">
+        <div class="sec-eye" style="margin-bottom:12px;text-align:center">// skill radar — 18 domains</div>
+        <canvas id="radarCanvas" width="340" height="280"></canvas>
+      </div>
     </div>
   </div>
 </section>
+<div class="sdiv"></div>
 
-<div class="divider"></div>
+<!-- PROJECTS -->
+<section class="sec" id="projects">
+  <div class="rv"><div class="sec-eye">// weapon manifest</div>
+  <h2 class="sec-h ghdr" data-t="Arsenal — 6 Custom Tools">Arsenal — <span>6 Custom Tools</span></h2>
+  <p class="sec-sub">All built from scratch. All for authorized security testing only. Every tool engineered to solve a real problem in offensive security.</p></div>
+  <div class="proj-grid stagger">
 
-<section id="certs">
-  <div class="reveal">
-    <div class="sec-label">// verified credentials</div>
-    <div class="sec-title">14 Certifications</div>
-  </div>
-  <div class="certs-grid">
-    <div class="cert-card reveal" style="--ac:#00BCEB"><div class="cert-badge" style="background:#001a2e;color:#00BCEB">CS</div><div class="cert-body"><div class="cert-name">Ethical Hacker</div><div class="cert-issuer">Cisco</div><div class="cert-date">Jan 2026</div></div></div>
-    <div class="cert-card reveal" style="--ac:#00BCEB"><div class="cert-badge" style="background:#001a2e;color:#00BCEB">CS</div><div class="cert-body"><div class="cert-name">Ethical Hacking · 51+ skills</div><div class="cert-issuer">Cisco</div><div class="cert-date">Jan 2026</div></div></div>
-    <div class="cert-card reveal" style="--ac:#b085f5"><div class="cert-badge" style="background:#1a0d2e;color:#b085f5">CY</div><div class="cert-body"><div class="cert-name">Offensive Penetration Testing</div><div class="cert-issuer">Cybrary</div><div class="cert-date">Jan 2026 · 28+ skills</div></div></div>
-    <div class="cert-card reveal" style="--ac:#b085f5"><div class="cert-badge" style="background:#1a0d2e;color:#b085f5">CY</div><div class="cert-body"><div class="cert-name">Web App Hacking</div><div class="cert-issuer">Cybrary</div><div class="cert-date">Feb 2025 · 17+ skills</div></div></div>
-    <div class="cert-card reveal" style="--ac:#b085f5"><div class="cert-badge" style="background:#1a0d2e;color:#b085f5">CY</div><div class="cert-body"><div class="cert-name">OWASP Top 10 — 2021</div><div class="cert-issuer">Cybrary</div><div class="cert-date">Dec 2024 · 16+ skills</div></div></div>
-    <div class="cert-card reveal" style="--ac:#b085f5"><div class="cert-badge" style="background:#1a0d2e;color:#b085f5">CY</div><div class="cert-body"><div class="cert-name">Cloud Governance Principles</div><div class="cert-issuer">Cybrary</div><div class="cert-date">Aug 2024</div></div></div>
-    <div class="cert-card reveal" style="--ac:#b085f5"><div class="cert-badge" style="background:#1a0d2e;color:#b085f5">CY</div><div class="cert-body"><div class="cert-name">Insider Threat Program</div><div class="cert-issuer">Cybrary</div><div class="cert-date">May 2024 · 7+ skills</div></div></div>
-    <div class="cert-card reveal" style="--ac:#b085f5"><div class="cert-badge" style="background:#1a0d2e;color:#b085f5">CY</div><div class="cert-body"><div class="cert-name">Pentest & Ethical Hacking</div><div class="cert-issuer">Cybrary</div><div class="cert-date">Core cert</div></div></div>
-    <div class="cert-card reveal" style="--ac:#FF6B00"><div class="cert-badge" style="background:#2e1000;color:#FF6B00">EC</div><div class="cert-body"><div class="cert-name">Android Bug Bounty: Hunt Like a Rat</div><div class="cert-issuer">EC-Council</div><div class="cert-date">7+ skills</div></div></div>
-    <div class="cert-card reveal" style="--ac:#FF6B00"><div class="cert-badge" style="background:#2e1000;color:#FF6B00">EC</div><div class="cert-body"><div class="cert-name">In-house Hacking & Pentest Lab</div><div class="cert-issuer">EC-Council</div><div class="cert-date">Dec 2024</div></div></div>
-    <div class="cert-card reveal" style="--ac:#FF6B00"><div class="cert-badge" style="background:#2e1000;color:#FF6B00">EC</div><div class="cert-body"><div class="cert-name">Dark Web, Anonymity & Crypto</div><div class="cert-issuer">EC-Council</div><div class="cert-date">Aug 2023 · 3+ skills</div></div></div>
-    <div class="cert-card reveal" style="--ac:#FF6B00"><div class="cert-badge" style="background:#2e1000;color:#FF6B00">EC</div><div class="cert-body"><div class="cert-name">Python for Beginners</div><div class="cert-issuer">EC-Council</div><div class="cert-date">Aug 2023</div></div></div>
-    <div class="cert-card reveal" style="--ac:#0096D6"><div class="cert-badge" style="background:#001a30;color:#0096D6">HP</div><div class="cert-body"><div class="cert-name">Critical Thinking in the AI Era</div><div class="cert-issuer">HP</div><div class="cert-date">Feb 2026 · 5+ skills</div></div></div>
-    <div class="cert-card reveal" style="--ac:#ff8080"><div class="cert-badge" style="background:#2e0808;color:#ff8080">AI</div><div class="cert-body"><div class="cert-name">Mastering AI Agents Bootcamp</div><div class="cert-issuer">School of AI / Udemy</div><div class="cert-date">5+ skills</div></div></div>
-  </div>
-</section>
+    <div class="pcard rv" style="--pc:#00ff41">
+      <div class="pc-num">PROJECT 01 / 06</div>
+      <div class="pc-head"><span class="pc-ico">🔥</span><div class="pc-tags"><span class="ptag-sm">Python</span><span class="ptag-sm">Enterprise</span><span class="ptag-sm">OSINT</span></div></div>
+      <div class="pc-name">CHAATHAN</div>
+      <div class="pc-desc">Enterprise Subdomain Takeover Intelligence Platform for large-scale attack surface discovery. Not just a scanner — a complete subdomain intel platform.</div>
+      <ul class="pc-feats">
+        <li>12 parallel enumeration sources — CT Logs, PassiveDNS, OTX, VirusTotal, Wayback, URLScan</li>
+        <li>40+ cloud service takeover signatures — AWS, Azure, GCP, Heroku, Netlify, Vercel, Railway, Shopify</li>
+        <li>Automated CVSS-based risk scoring and interactive HTML reporting</li>
+        <li>Multi-threaded scanning — 100+ concurrent threads · SQLite result management</li>
+        <li>Zero external dependencies · CI/CD integration ready · JSON/CSV/TXT outputs</li>
+      </ul>
+      <div class="pc-tech"><span class="ptag">Python 3.8+</span><span class="ptag">SQLite</span><span class="ptag">DNS Enum</span><span class="ptag">HTTP Analysis</span><span class="ptag">Cloud Security</span><span class="ptag">CVSS</span></div>
+      <a href="https://github.com/lawcy0fficial/CHAATHAN" target="_blank" class="pc-link">→ View on GitHub</a>
+    </div>
 
-<div class="divider"></div>
+    <div class="pcard rv" style="--pc:#ff2d2d">
+      <div class="pc-num">PROJECT 02 / 06</div>
+      <div class="pc-head"><span class="pc-ico">🕷️</span><div class="pc-tags"><span class="ptag-sm">Java 17+</span><span class="ptag-sm">Burp Suite</span><span class="ptag-sm">~3500 LOC</span></div></div>
+      <div class="pc-name">LawCybug-PRO</div>
+      <div class="pc-desc">Enterprise Burp Suite Professional extension — 16 active hunters, 7 passive analyzers, 287 JSON detection rules across 4 packs. Not a scanner. A predator.</div>
+      <ul class="pc-feats">
+        <li>16 active: SQLi (Error/Boolean/Time) · XSS (2-phase) · SSRF · SSTI (10 engines) · IDOR · OAuth · GraphQL · Race Conditions · Mass Assignment · Account Takeover</li>
+        <li>7 passive: Security Headers · Info Disclosure · JWT · CORS · GraphQL · Open Redirect · OAuth</li>
+        <li>287 bundled JSON rules — Pack 01 (23) · Pack 02 (139) · Pack 03 (90) · Pack 04 (35)</li>
+        <li>~3,500 lines raw Java · 28 source files · 0 dependencies · Montoya API</li>
+      </ul>
+      <div class="pc-tech"><span class="ptag">Java</span><span class="ptag">Montoya API</span><span class="ptag">JSON Rules</span><span class="ptag">OWASP Top 10</span><span class="ptag">0 deps</span></div>
+      <a href="https://github.com/lawcy0fficial/LawCybug-PRO" target="_blank" class="pc-link">→ View on GitHub</a>
+    </div>
 
-<section id="skills">
-  <div class="reveal">
-    <div class="sec-label">// operator matrix</div>
-    <div class="sec-title">Skills & Tools</div>
-  </div>
-  <div class="skills-grid reveal" id="skills-grid">
-    <div><div class="skill-bar"><div class="skill-label-row"><span class="skill-name">Web App Pentest</span><span class="skill-pct">100%</span></div><div class="bar-track"><div class="bar-fill" data-w="100"></div></div></div>
-    <div class="skill-bar"><div class="skill-label-row"><span class="skill-name">OWASP / API Security</span><span class="skill-pct">100%</span></div><div class="bar-track"><div class="bar-fill" data-w="100"></div></div></div>
-    <div class="skill-bar"><div class="skill-label-row"><span class="skill-name">Subdomain Takeover</span><span class="skill-pct">100%</span></div><div class="bar-track"><div class="bar-fill" data-w="100"></div></div></div>
-    <div class="skill-bar"><div class="skill-label-row"><span class="skill-name">Android Bug Bounty</span><span class="skill-pct">100%</span></div><div class="bar-track"><div class="bar-fill" data-w="100"></div></div></div>
-    <div class="skill-bar"><div class="skill-label-row"><span class="skill-name">OSINT / Recon</span><span class="skill-pct">95%</span></div><div class="bar-track"><div class="bar-fill" data-w="95"></div></div></div>
-    <div class="skill-bar"><div class="skill-label-row"><span class="skill-name">Red Team Ops</span><span class="skill-pct">95%</span></div><div class="bar-track"><div class="bar-fill" data-w="95"></div></div></div></div>
-    <div><div class="skill-bar"><div class="skill-label-row"><span class="skill-name">Network Pentest</span><span class="skill-pct">95%</span></div><div class="bar-track"><div class="bar-fill" data-w="95"></div></div></div>
-    <div class="skill-bar"><div class="skill-label-row"><span class="skill-name">Python / Bash</span><span class="skill-pct">90%</span></div><div class="bar-track"><div class="bar-fill" data-w="90"></div></div></div>
-    <div class="skill-bar"><div class="skill-label-row"><span class="skill-name">Security Tool Engineering</span><span class="skill-pct">90%</span></div><div class="bar-track"><div class="bar-fill" data-w="90"></div></div></div>
-    <div class="skill-bar"><div class="skill-label-row"><span class="skill-name">Exploit Development</span><span class="skill-pct">85%</span></div><div class="bar-track"><div class="bar-fill" data-w="85"></div></div></div>
-    <div class="skill-bar"><div class="skill-label-row"><span class="skill-name">Cloud Security</span><span class="skill-pct">80%</span></div><div class="bar-track"><div class="bar-fill" data-w="80"></div></div></div>
-    <div class="skill-bar"><div class="skill-label-row"><span class="skill-name">Malware Analysis</span><span class="skill-pct">80%</span></div><div class="bar-track"><div class="bar-fill" data-w="80"></div></div></div></div>
-  </div>
-  <div style="margin-top:40px" class="reveal">
-    <div class="sec-label" style="margin-bottom:16px">// tools of the trade</div>
-    <div class="tools-cloud">
-      <span class="tool-badge">nmap</span><span class="tool-badge">metasploit</span><span class="tool-badge">burp suite pro</span><span class="tool-badge">wireshark</span><span class="tool-badge">nessus</span><span class="tool-badge">openvas</span><span class="tool-badge">hashcat</span><span class="tool-badge">john the ripper</span><span class="tool-badge">hydra</span><span class="tool-badge">sqlmap</span><span class="tool-badge">owasp zap</span><span class="tool-badge">aircrack-ng</span><span class="tool-badge">cobalt strike</span><span class="tool-badge">empire</span><span class="tool-badge">scapy</span><span class="tool-badge">ettercap</span><span class="tool-badge">shodan</span><span class="tool-badge">kube-hunter</span><span class="tool-badge">volatility</span><span class="tool-badge">autopsy</span><span class="tool-badge">ffuf</span><span class="tool-badge">gobuster</span><span class="tool-badge">nuclei</span><span class="tool-badge">amass</span><span class="tool-badge">maltego</span>
+    <div class="pcard rv" style="--pc:#4285F4">
+      <div class="pc-num">PROJECT 03 / 06</div>
+      <div class="pc-head"><span class="pc-ico">🌐</span><div class="pc-tags"><span class="ptag-sm">JavaScript</span><span class="ptag-sm">Chrome</span><span class="ptag-sm">AGPL 3.0</span></div></div>
+      <div class="pc-name">LawCypen</div>
+      <div class="pc-desc">Browser-native web security testing toolkit — Burp Suite functionality built directly into Chrome DevTools. No proxy. No setup. Just open DevTools and hunt.</div>
+      <ul class="pc-feats">
+        <li>HTTP History · Repeater · Scope Management — inside Chrome DevTools</li>
+        <li>JWT weakness detection · GraphQL endpoint discovery · IDOR pattern recognition</li>
+        <li>WebSocket frame capture · exposed secrets scanner (AWS/GH/OpenAI keys)</li>
+        <li>XSS-safe sandboxed response renderer · scope-enforced logging</li>
+      </ul>
+      <div class="pc-tech"><span class="ptag">JavaScript</span><span class="ptag">Chrome Extension API</span><span class="ptag">DevTools</span><span class="ptag">Web Security</span></div>
+      <a href="https://github.com/lawcy0fficial/LawCypen" target="_blank" class="pc-link">→ View on GitHub</a>
+    </div>
+
+    <div class="pcard rv" style="--pc:#ff6b00">
+      <div class="pc-num">PROJECT 04 / 06</div>
+      <div class="pc-head"><span class="pc-ico">⚡</span><div class="pc-tags"><span class="ptag-sm">C++</span><span class="ptag-sm">Red Team</span><span class="ptag-sm">Enterprise</span></div></div>
+      <div class="pc-name">MINNAL</div>
+      <div class="pc-desc">High-performance Red Team Assessment Framework — a fundamental rethinking of network stress testing. Engineered for enterprise-scale authorized red team exercises.</div>
+      <ul class="pc-feats">
+        <li>Post-exploitation simulation with realistic lateral movement</li>
+        <li>Credential assessment workflows and harvesting modules</li>
+        <li>Scalable performance-oriented C++ architecture for enterprise environments</li>
+        <li>Automated reporting and documentation generation</li>
+      </ul>
+      <div class="pc-tech"><span class="ptag">C++</span><span class="ptag">Windows Networking</span><span class="ptag">Offensive Security</span><span class="ptag">Red Team</span></div>
+      <a href="https://github.com/lawcy0fficial/MINNAL" target="_blank" class="pc-link">→ View on GitHub</a>
+    </div>
+
+    <div class="pcard rv" style="--pc:#9400d3">
+      <div class="pc-num">PROJECT 05 / 06</div>
+      <div class="pc-head"><span class="pc-ico">🔍</span><div class="pc-tags"><span class="ptag-sm">JavaScript</span><span class="ptag-sm">OSINT</span><span class="ptag-sm">Zero Deps</span></div></div>
+      <div class="pc-name">LX-DORK</div>
+      <div class="pc-desc">Advanced OSINT & Google Dorking Framework with 187+ curated dork categories. Lightweight, dependency-free, browser-based intelligence platform for professionals.</div>
+      <ul class="pc-feats">
+        <li>187+ curated Google Dork categories for professional reconnaissance</li>
+        <li>Integrated browser-based recon workflow system</li>
+        <li>Customizable GitHub wordlist management and import</li>
+        <li>Zero dependencies · built for security researchers and pentesters</li>
+      </ul>
+      <div class="pc-tech"><span class="ptag">JavaScript</span><span class="ptag">OSINT</span><span class="ptag">Google Dorking</span><span class="ptag">Recon</span></div>
+      <a href="https://github.com/lawcy0fficial/LX-DORK" target="_blank" class="pc-link">→ View on GitHub</a>
+    </div>
+
+    <div class="pcard rv" style="--pc:#00d4ff">
+      <div class="pc-num">PROJECT 06 / 06</div>
+      <div class="pc-head"><span class="pc-ico">🤖</span><div class="pc-tags"><span class="ptag-sm">Python</span><span class="ptag-sm">Automation</span><span class="ptag-sm">Modular</span></div></div>
+      <div class="pc-name">LX-BOT</div>
+      <div class="pc-desc">Modular Security Assessment Automation Framework — streamline authorized penetration testing workflows with configurable task execution and extensible architecture.</div>
+      <ul class="pc-feats">
+        <li>Modular task execution engine with configurable scan flows</li>
+        <li>Automated reconnaissance, vulnerability scanning, and reporting</li>
+        <li>Extensible architecture for different pentest scenarios</li>
+        <li>⚠ Designed exclusively for authorized systems</li>
+      </ul>
+      <div class="pc-tech"><span class="ptag">Python</span><span class="ptag">Automation</span><span class="ptag">Security Testing</span><span class="ptag">Modular</span></div>
+      <a href="https://github.com/lawcy0fficial/LX-BOT" target="_blank" class="pc-link">→ View on GitHub</a>
     </div>
   </div>
 </section>
+<div class="sdiv"></div>
 
-<div class="divider"></div>
+<!-- CERTIFICATIONS -->
+<section class="sec" id="certs">
+  <div class="rv"><div class="sec-eye">// verified credentials</div>
+  <h2 class="sec-h ghdr" data-t="14 Certifications"><span>14</span> Certifications</h2>
+  <p class="sec-sub">Verified across Cisco · Cybrary · EC-Council · HP · School of AI / Udemy platforms.</p></div>
 
-<section id="contact">
-  <div class="reveal">
-    <div class="sec-label">// establish contact</div>
-    <div class="sec-title">Connect</div>
-    <div class="contact-row">
-      <a href="https://github.com/lawcy0fficial" class="contact-link" target="_blank" style="--ac:var(--g)"><span class="icon">⌨</span>github.com/lawcy0fficial</a>
-      <a href="https://linkedin.com/in/shibin-0fficial" class="contact-link" target="_blank" style="--ac:#0077B5"><span class="icon">◈</span>linkedin.com/in/shibin-0fficial</a>
-      <a href="https://youtube.com/@lawyercyberry" class="contact-link" target="_blank" style="--ac:#FF0000"><span class="icon">▶</span>@lawyercyberry</a>
-      <a href="mailto:shibin.r.offi@gmail.com" class="contact-link" style="--ac:#D14836"><span class="icon">✉</span>shibin.r.offi@gmail.com</a>
+  <div class="cert-group rv">
+    <div class="cg-head"><span class="cg-label">🔴 Cisco Networking Academy</span><div class="cg-line"></div></div>
+    <div class="certs-grid stagger">
+      <div class="ccard rv" style="--cc:#00BCEB"><div class="cc-badge" style="color:#00BCEB;background:#001a2e">CS</div><div class="cc-body"><div class="cc-name">Cisco Certified Ethical Hacker (CEH)</div><div class="cc-meta">Official Cisco CEH credential</div><div class="cc-date">January 2026</div></div></div>
+      <div class="ccard rv" style="--cc:#00BCEB"><div class="cc-badge" style="color:#00BCEB;background:#001a2e">CS</div><div class="cc-body"><div class="cc-name">Ethical Hacking</div><div class="cc-meta">OSINT · InfoSec · Network Security · 51+ skills</div><div class="cc-date">January 2026</div></div></div>
+    </div>
+  </div>
+
+  <div class="cert-group rv">
+    <div class="cg-head"><span class="cg-label">🟣 Cybrary</span><div class="cg-line"></div></div>
+    <div class="certs-grid stagger">
+      <div class="ccard rv" style="--cc:#b085f5"><div class="cc-badge" style="color:#b085f5;background:#1a0d2e">CY</div><div class="cc-body"><div class="cc-name">Offensive Penetration Testing</div><div class="cc-meta">Ethical Hacking · OSI Model · 28+ skills</div><div class="cc-date">January 2026</div></div></div>
+      <div class="ccard rv" style="--cc:#b085f5"><div class="cc-badge" style="color:#b085f5;background:#1a0d2e">CY</div><div class="cc-body"><div class="cc-name">Web Application Hacking</div><div class="cc-meta">Web App Security · InfoSec Analysis · 17+ skills</div><div class="cc-date">February 2025</div></div></div>
+      <div class="ccard rv" style="--cc:#b085f5"><div class="cc-badge" style="color:#b085f5;background:#1a0d2e">CY</div><div class="cc-body"><div class="cc-name">OWASP Top 10 — 2021</div><div class="cc-meta">VAPT · Vulnerability Assessment · 16+ skills</div><div class="cc-date">December 2024</div></div></div>
+      <div class="ccard rv" style="--cc:#b085f5"><div class="cc-badge" style="color:#b085f5;background:#1a0d2e">CY</div><div class="cc-body"><div class="cc-name">Cloud Governance Principles</div><div class="cc-meta">Cloud Security · Encryption · 3+ skills</div><div class="cc-date">August 2024</div></div></div>
+      <div class="ccard rv" style="--cc:#b085f5"><div class="cc-badge" style="color:#b085f5;background:#1a0d2e">CY</div><div class="cc-body"><div class="cc-name">Building a Modern Insider Threat Program</div><div class="cc-meta">Enterprise Risk · Social Engineering · 7+ skills</div><div class="cc-date">May 2024</div></div></div>
+      <div class="ccard rv" style="--cc:#b085f5"><div class="cc-badge" style="color:#b085f5;background:#1a0d2e">CY</div><div class="cc-body"><div class="cc-name">Pentest & Ethical Hacking</div><div class="cc-meta">Core certification — full-spectrum methodology</div><div class="cc-date">—</div></div></div>
+    </div>
+  </div>
+
+  <div class="cert-group rv">
+    <div class="cg-head"><span class="cg-label">🟠 EC-Council</span><div class="cg-line"></div></div>
+    <div class="certs-grid stagger">
+      <div class="ccard rv" style="--cc:#FF6B00"><div class="cc-badge" style="color:#FF6B00;background:#2e1000">EC</div><div class="cc-body"><div class="cc-name">Android Bug Bounty: Hunt Like a Rat</div><div class="cc-meta">Android SDK · Mobile Security · 7+ skills</div><div class="cc-date">—</div></div></div>
+      <div class="ccard rv" style="--cc:#FF6B00"><div class="cc-badge" style="color:#FF6B00;background:#2e1000">EC</div><div class="cc-body"><div class="cc-name">In-house Hacking & Pentesting Lab</div><div class="cc-meta">Kali Linux · VMware · Lab Setup</div><div class="cc-date">December 2024</div></div></div>
+      <div class="ccard rv" style="--cc:#FF6B00"><div class="cc-badge" style="color:#FF6B00;background:#2e1000">EC</div><div class="cc-body"><div class="cc-name">Dark Web, Anonymity & Cryptocurrency</div><div class="cc-meta">Dark Web · Cryptography · Anonymity · 3+ skills</div><div class="cc-date">August 2023</div></div></div>
+      <div class="ccard rv" style="--cc:#FF6B00"><div class="cc-badge" style="color:#FF6B00;background:#2e1000">EC</div><div class="cc-body"><div class="cc-name">Python for Absolute Beginners</div><div class="cc-meta">Python fundamentals</div><div class="cc-date">August 2023</div></div></div>
+      <div class="ccard rv" style="--cc:#FF6B00"><div class="cc-badge" style="color:#FF6B00;background:#2e1000">EC</div><div class="cc-body"><div class="cc-name">Configure Juniper SRX Router (J-Web)</div><div class="cc-meta">Network Security · Juniper SRX</div><div class="cc-date">August 2023</div></div></div>
+    </div>
+  </div>
+
+  <div class="cert-group rv">
+    <div class="cg-head"><span class="cg-label">🔵 HP · 🤖 School of AI / Udemy</span><div class="cg-line"></div></div>
+    <div class="certs-grid stagger">
+      <div class="ccard rv" style="--cc:#0096D6"><div class="cc-badge" style="color:#0096D6;background:#001a30">HP</div><div class="cc-body"><div class="cc-name">Critical Thinking in the AI Era</div><div class="cc-meta">Metadata Mgmt · InfoSec Analysis · 5+ skills</div><div class="cc-date">February 2026</div></div></div>
+      <div class="ccard rv" style="--cc:#ff8080"><div class="cc-badge" style="color:#ff8080;background:#2e0808">AI</div><div class="cc-body"><div class="cc-name">Mastering AI Agents Bootcamp</div><div class="cc-meta">Python · AI · Chatbots · Automation · 5+ skills</div><div class="cc-date">—</div></div></div>
     </div>
   </div>
 </section>
+<div class="sdiv"></div>
 
+<!-- SKILLS -->
+<section class="sec" id="skills">
+  <div class="rv"><div class="sec-eye">// operator capabilities</div>
+  <h2 class="sec-h ghdr" data-t="Skills & Proficiency">Skills & <span>Proficiency</span></h2>
+  <p class="sec-sub">18 core domains mapped. Bars animate on scroll.</p></div>
+  <div class="skills-grid" id="skillsGrid">
+    <div class="rv-l">
+      <div class="skill-row"><div class="skill-top"><span class="sk-name">Web App Penetration Testing</span><span class="sk-pct">100%</span></div><div class="bar"><div class="bar-f" data-w="100"></div></div></div>
+      <div class="skill-row"><div class="skill-top"><span class="sk-name">OWASP Top 10 / API Security</span><span class="sk-pct">100%</span></div><div class="bar"><div class="bar-f" data-w="100"></div></div></div>
+      <div class="skill-row"><div class="skill-top"><span class="sk-name">Subdomain Takeover Research</span><span class="sk-pct">100%</span></div><div class="bar"><div class="bar-f" data-w="100"></div></div></div>
+      <div class="skill-row"><div class="skill-top"><span class="sk-name">Android Bug Bounty</span><span class="sk-pct">100%</span></div><div class="bar"><div class="bar-f" data-w="100"></div></div></div>
+      <div class="skill-row"><div class="skill-top"><span class="sk-name">OSINT & Reconnaissance</span><span class="sk-pct">95%</span></div><div class="bar"><div class="bar-f" data-w="95"></div></div></div>
+      <div class="skill-row"><div class="skill-top"><span class="sk-name">Red Team Operations</span><span class="sk-pct">95%</span></div><div class="bar"><div class="bar-f" data-w="95"></div></div></div>
+      <div class="skill-row"><div class="skill-top"><span class="sk-name">Network Penetration Testing</span><span class="sk-pct">95%</span></div><div class="bar"><div class="bar-f" data-w="95"></div></div></div>
+      <div class="skill-row"><div class="skill-top"><span class="sk-name">Python / Bash Scripting</span><span class="sk-pct">90%</span></div><div class="bar"><div class="bar-f" data-w="90"></div></div></div>
+      <div class="skill-row"><div class="skill-top"><span class="sk-name">Security Tool Engineering</span><span class="sk-pct">90%</span></div><div class="bar"><div class="bar-f" data-w="90"></div></div></div>
+    </div>
+    <div class="rv-r">
+      <div class="skill-row"><div class="skill-top"><span class="sk-name">Bug Bounty Hunting</span><span class="sk-pct">90%</span></div><div class="bar"><div class="bar-f" data-w="90"></div></div></div>
+      <div class="skill-row"><div class="skill-top"><span class="sk-name">Exploit Development</span><span class="sk-pct">85%</span></div><div class="bar"><div class="bar-f" data-w="85"></div></div></div>
+      <div class="skill-row"><div class="skill-top"><span class="sk-name">Social Engineering</span><span class="sk-pct">85%</span></div><div class="bar"><div class="bar-f" data-w="85"></div></div></div>
+      <div class="skill-row"><div class="skill-top"><span class="sk-name">Dark Web / OPSEC / Anonymity</span><span class="sk-pct">85%</span></div><div class="bar"><div class="bar-f" data-w="85"></div></div></div>
+      <div class="skill-row"><div class="skill-top"><span class="sk-name">Cloud Security (AWS / GCP)</span><span class="sk-pct">80%</span></div><div class="bar"><div class="bar-f" data-w="80"></div></div></div>
+      <div class="skill-row"><div class="skill-top"><span class="sk-name">Malware Analysis & RE</span><span class="sk-pct">80%</span></div><div class="bar"><div class="bar-f" data-w="80"></div></div></div>
+      <div class="skill-row"><div class="skill-top"><span class="sk-name">AI Agents & Automation</span><span class="sk-pct">80%</span></div><div class="bar"><div class="bar-f" data-w="80"></div></div></div>
+      <div class="skill-row"><div class="skill-top"><span class="sk-name">Wireless Security (WEP/WPA)</span><span class="sk-pct">80%</span></div><div class="bar"><div class="bar-f" data-w="80"></div></div></div>
+      <div class="skill-row"><div class="skill-top"><span class="sk-name">Kubernetes / Container Sec</span><span class="sk-pct">75%</span></div><div class="bar"><div class="bar-f" data-w="75"></div></div></div>
+    </div>
+  </div>
+  <div class="rv" style="margin-top:36px">
+    <div class="sec-eye" style="margin-bottom:14px">// all skill domains — 50+ areas</div>
+    <div class="stags">
+      <span class="stag">OSINT</span><span class="stag">Information Security</span><span class="stag">Network Security</span><span class="stag">Ethical Hacking</span><span class="stag">Offensive Security</span><span class="stag">Cyber Defense</span><span class="stag">Web Application Security</span><span class="stag">WASAT</span><span class="stag">Application Security</span><span class="stag">Cloud Security</span><span class="stag">Mobile Security</span><span class="stag">Windows Security</span><span class="stag">Linux Security</span><span class="stag">Web Server Security</span><span class="stag">Security Management</span><span class="stag">Vulnerability Assessment</span><span class="stag">VAPT</span><span class="stag">Vulnerability Scanning</span><span class="stag">Vulnerability Management</span><span class="stag">Vulnerability Research</span><span class="stag">Threat & Vuln Management</span><span class="stag">Bug Bounty Hunting</span><span class="stag">White-Box Testing</span><span class="stag">Fuzzing</span><span class="stag">Reverse Engineering</span><span class="stag">Cryptography</span><span class="stag">AI-Assisted Pentesting</span><span class="stag">Botnet Analysis</span><span class="stag">Subdomain Takeover</span><span class="stag">Amazon S3 Security</span><span class="stag">Cyber Warfare</span><span class="stag">CMS Security</span><span class="stag">SQLi</span><span class="stag">XSS</span><span class="stag">CSRF</span><span class="stag">CORS</span><span class="stag">OWASP Top 10</span><span class="stag">CVE Analysis</span><span class="stag">TCP/IP Protocols</span><span class="stag">Firewalls & VPNs</span><span class="stag">Privilege Escalation</span><span class="stag">Post-Exploitation</span><span class="stag">Lateral Movement</span><span class="stag">Active Directory Attacks</span><span class="stag">LDAP Enumeration</span><span class="stag">Kerberoasting</span><span class="stag">Pass-the-Hash</span><span class="stag">C2 Frameworks</span><span class="stag">Tunneling & Pivoting</span><span class="stag">Container Security</span>
+    </div>
+  </div>
+</section>
+<div class="sdiv"></div>
+
+<!-- TOOLS -->
+<section class="sec" id="tools">
+  <div class="rv"><div class="sec-eye">// full arsenal — 100+ tools</div>
+  <h2 class="sec-h ghdr" data-t="100+ Tools">100+ <span>Tools</span></h2>
+  <p class="sec-sub">Complete offensive security toolkit. ⚡ = custom-built tools.</p></div>
+  <div class="tools-section">
+    <div class="tools-cat rv"><div class="tc-label">Scanning & Port Discovery</div><div class="tools-wrap"><span class="tool">Nmap</span><span class="tool">Masscan</span><span class="tool">RustScan</span><span class="tool">Naabu</span></div></div>
+    <div class="tools-cat rv"><div class="tc-label">Subdomain & DNS Enumeration</div><div class="tools-wrap"><span class="tool">Amass</span><span class="tool">Subfinder</span><span class="tool">Assetfinder</span><span class="tool">Findomain</span><span class="tool">Chaos</span><span class="tool">DNSx</span><span class="tool">Httpx</span><span class="tool mine">CHAATHAN ⚡</span></div></div>
+    <div class="tools-cat rv"><div class="tc-label">Web Crawling & Parameter Discovery</div><div class="tools-wrap"><span class="tool">Katana</span><span class="tool">Gau</span><span class="tool">Waybackurls</span><span class="tool">Hakrawler</span><span class="tool">ParamSpider</span><span class="tool">LinkFinder</span><span class="tool">Arjun</span></div></div>
+    <div class="tools-cat rv"><div class="tc-label">Fuzzing & Directory Discovery</div><div class="tools-wrap"><span class="tool">FFUF</span><span class="tool">Gobuster</span><span class="tool">Dirsearch</span><span class="tool">Feroxbuster</span></div></div>
+    <div class="tools-cat rv"><div class="tc-label">Web Exploitation</div><div class="tools-wrap"><span class="tool">Dalfox</span><span class="tool">XSStrike</span><span class="tool">KXSS</span><span class="tool">SQLMap</span><span class="tool">Ghauri</span><span class="tool">Commix</span><span class="tool">Corsy</span><span class="tool">CRLFuzz</span><span class="tool">Nuclei</span><span class="tool">Jaeles</span><span class="tool">Caido</span><span class="tool">OWASP ZAP</span><span class="tool">Wapiti</span></div></div>
+    <div class="tools-cat rv"><div class="tc-label">Burp Suite Ecosystem</div><div class="tools-wrap"><span class="tool">Burp Suite Pro</span><span class="tool">Burp Collaborator</span><span class="tool">Burp Bounty</span><span class="tool">Autorize</span><span class="tool">AuthMatrix</span><span class="tool">Turbo Intruder</span><span class="tool">Param Miner</span><span class="tool">Content Discovery</span><span class="tool">Logger++</span><span class="tool">Hackvertor</span><span class="tool mine">LawCybug-PRO ⚡</span></div></div>
+    <div class="tools-cat rv"><div class="tc-label">Browser Security Tools</div><div class="tools-wrap"><span class="tool">Chrome DevTools</span><span class="tool">Firefox DevTools</span><span class="tool mine">LawCypen ⚡</span></div></div>
+    <div class="tools-cat rv"><div class="tc-label">API Testing</div><div class="tools-wrap"><span class="tool">Postman</span><span class="tool">Insomnia</span><span class="tool">Swagger Editor</span></div></div>
+    <div class="tools-cat rv"><div class="tc-label">Vulnerability Scanning</div><div class="tools-wrap"><span class="tool">Metasploit Framework</span><span class="tool">Searchsploit</span><span class="tool">Nessus</span><span class="tool">OpenVAS</span><span class="tool">Nikto</span><span class="tool">WhatWeb</span><span class="tool">Wafw00f</span><span class="tool">TestSSL.sh</span><span class="tool">SSLScan</span></div></div>
+    <div class="tools-cat rv"><div class="tc-label">Visual Recon</div><div class="tools-wrap"><span class="tool">EyeWitness</span><span class="tool">Aquatone</span></div></div>
+    <div class="tools-cat rv"><div class="tc-label">OSINT & Intelligence</div><div class="tools-wrap"><span class="tool">Shodan</span><span class="tool">Censys</span><span class="tool">theHarvester</span><span class="tool">Maltego</span><span class="tool">SpiderFoot</span><span class="tool">Recon-ng</span><span class="tool">Photon</span><span class="tool">Osmedeus</span><span class="tool mine">LX-DORK ⚡</span></div></div>
+    <div class="tools-cat rv"><div class="tc-label">Secrets & Git Analysis</div><div class="tools-wrap"><span class="tool">TruffleHog</span><span class="tool">Gitleaks</span><span class="tool">GitDumper</span><span class="tool">GitTools</span><span class="tool">SecretFinder</span><span class="tool">JWT Tool</span><span class="tool">JWT Editor</span></div></div>
+    <div class="tools-cat rv"><div class="tc-label">Network & Traffic Analysis</div><div class="tools-wrap"><span class="tool">Wireshark</span><span class="tool">Tcpdump</span><span class="tool">Scapy</span><span class="tool">Bettercap</span><span class="tool">Ettercap</span><span class="tool">Aircrack-ng</span></div></div>
+    <div class="tools-cat rv"><div class="tc-label">Password & Auth Attacks</div><div class="tools-wrap"><span class="tool">Hashcat</span><span class="tool">John the Ripper</span><span class="tool">Hydra</span><span class="tool">Medusa</span><span class="tool">THC-Hydra</span><span class="tool">CrackMapExec</span><span class="tool">NetExec</span><span class="tool">Kerbrute</span></div></div>
+    <div class="tools-cat rv"><div class="tc-label">Active Directory & Windows</div><div class="tools-wrap"><span class="tool">Impacket</span><span class="tool">Responder</span><span class="tool">BloodHound</span><span class="tool">SharpHound</span><span class="tool">Mimikatz</span><span class="tool">Rubeus</span><span class="tool">Certipy</span><span class="tool">Evil-WinRM</span><span class="tool">PowerView</span><span class="tool">SMBMap</span><span class="tool">enum4linux-ng</span><span class="tool">LDAPDomainDump</span></div></div>
+    <div class="tools-cat rv"><div class="tc-label">C2 Frameworks</div><div class="tools-wrap"><span class="tool">Sliver C2</span><span class="tool">Covenant</span><span class="tool">Empire</span><span class="tool">Havoc C2</span><span class="tool">Mythic C2</span><span class="tool">Cobalt Strike</span><span class="tool">Koadic</span></div></div>
+    <div class="tools-cat rv"><div class="tc-label">Tunneling & Pivoting</div><div class="tools-wrap"><span class="tool">Chisel</span><span class="tool">Ligolo-ng</span><span class="tool">ProxyChains</span><span class="tool">Socat</span></div></div>
+    <div class="tools-cat rv"><div class="tc-label">Reverse Engineering & Binary</div><div class="tools-wrap"><span class="tool">GDB</span><span class="tool">Ghidra</span><span class="tool">IDA Free</span><span class="tool">Binary Ninja</span><span class="tool">Binwalk</span><span class="tool">Radare2</span></div></div>
+    <div class="tools-cat rv"><div class="tc-label">Mobile Security</div><div class="tools-wrap"><span class="tool">Apktool</span><span class="tool">JADX</span><span class="tool">MobSF</span><span class="tool">Frida</span><span class="tool">Objection</span><span class="tool">Drozer</span><span class="tool">ADB</span></div></div>
+    <div class="tools-cat rv"><div class="tc-label">Forensics & Malware Analysis</div><div class="tools-wrap"><span class="tool">Volatility3</span><span class="tool">Autopsy</span><span class="tool">Foremost</span><span class="tool">ExifTool</span><span class="tool">YARA</span><span class="tool">Suricata</span><span class="tool">Zeek</span><span class="tool">Snort</span></div></div>
+    <div class="tools-cat rv"><div class="tc-label">Cloud & Container Security</div><div class="tools-wrap"><span class="tool">Kube-Hunter</span><span class="tool">Kube-Bench</span><span class="tool">Kubescape</span><span class="tool">Trivy</span><span class="tool">ScoutSuite</span><span class="tool">Prowler</span><span class="tool">Pacu</span><span class="tool">S3Scanner</span><span class="tool">CloudBrute</span><span class="tool">Docker</span><span class="tool">Kubernetes</span><span class="tool">Terraform</span></div></div>
+    <div class="tools-cat rv"><div class="tc-label">Automation Framework</div><div class="tools-wrap"><span class="tool">Git</span><span class="tool">GitHub</span><span class="tool">GitLab</span><span class="tool">Jenkins</span><span class="tool">VS Code</span><span class="tool mine">LX-BOT ⚡</span></div></div>
+    <div class="tools-cat rv"><div class="tc-label">Operating Environments</div><div class="tools-wrap"><span class="tool">Kali Linux</span><span class="tool">Parrot OS</span><span class="tool">Ubuntu</span><span class="tool">Windows</span><span class="tool">VMware</span></div></div>
+  </div>
+</section>
+<div class="sdiv"></div>
+
+<!-- EDUCATION + TIMELINE -->
+<section class="sec" id="edu">
+  <div class="rv"><div class="sec-eye">// background</div>
+  <h2 class="sec-h">Education & <span>Journey</span></h2></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:48px" class="about-grid">
+    <div>
+      <div class="edu-cards">
+        <div class="ecard rv" style="--ec:#00ff41">
+          <div class="e-yr">2019 — Present</div>
+          <div class="e-deg">Bachelor of Arts (B.A.) in History</div>
+          <div class="e-inst">University of Kerala · Trivandrum, India</div>
+        </div>
+        <div class="ecard rv" style="--ec:#9400d3">
+          <div class="e-yr">2016 — 2018</div>
+          <div class="e-deg">Higher Secondary Education (Commerce)</div>
+          <div class="e-inst">St. Xavier's Higher Secondary School · Kerala</div>
+        </div>
+        <div class="ecard rv" style="--ec:#ff6b00">
+          <div class="e-yr">2019 — Present</div>
+          <div class="e-deg">Self-Taught Security Researcher</div>
+          <div class="e-inst">CTFs · Bug Bounty · Personal Projects · 14 Certs · 6 Custom Tools</div>
+        </div>
+      </div>
+    </div>
+    <div class="rv">
+      <div class="sec-eye" style="margin-bottom:20px">// timeline — security journey</div>
+      <div class="timeline">
+        <div class="tl-item"><div class="tl-year">2019</div><div class="tl-title">Started Security Journey</div><div class="tl-sub">Self-learning · CTFs · First Kali Linux install</div></div>
+        <div class="tl-item"><div class="tl-year">2023</div><div class="tl-title">EC-Council Certifications</div><div class="tl-sub">Python · Dark Web · Juniper SRX · Lab Setup</div></div>
+        <div class="tl-item"><div class="tl-year">2024</div><div class="tl-title">Built CHAATHAN & MINNAL</div><div class="tl-sub">First enterprise-grade security tools released</div></div>
+        <div class="tl-item"><div class="tl-year">2024</div><div class="tl-title">Cybrary Track Completed</div><div class="tl-sub">OWASP Top 10 · Cloud Governance · Insider Threat</div></div>
+        <div class="tl-item"><div class="tl-year">2025</div><div class="tl-title">LawCybug-PRO · LawCypen · LX-DORK</div><div class="tl-sub">287 detection rules · Chrome DevTools extension · OSINT framework</div></div>
+        <div class="tl-item"><div class="tl-year">2026</div><div class="tl-title">14 Certs · 6 Tools · Live Portfolio</div><div class="tl-sub">Cisco CEH · Cybrary Offensive Pentest · HP AI · lawcy0fficial.github.io</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="sdiv"></div>
+
+<!-- CONTACT -->
+<section class="sec" id="contact">
+  <div class="rv"><div class="sec-eye">// establish connection</div>
+  <h2 class="sec-h ghdr" data-t="Connect with Shibin R">Connect with <span>Shibin R</span></h2>
+  <p class="sec-sub">Available for bug bounty collaboration, red team engagements, security research, and full-time opportunities.</p></div>
+  <div class="contact-cards stagger">
+    <a href="https://linkedin.com/in/shibin-0fficial" class="clink rv" target="_blank" style="--cl:#0077B5"><div class="cl-ico">◈</div><div><span class="cl-txt">LinkedIn</span><span class="cl-sub">linkedin.com/in/shibin-0fficial</span></div></a>
+    <a href="https://github.com/lawcy0fficial" class="clink rv" target="_blank" style="--cl:#00ff41"><div class="cl-ico">⌨</div><div><span class="cl-txt">GitHub</span><span class="cl-sub">github.com/lawcy0fficial</span></div></a>
+    <a href="https://youtube.com/@lawyercyberry" class="clink rv" target="_blank" style="--cl:#FF0000"><div class="cl-ico">▶</div><div><span class="cl-txt">YouTube</span><span class="cl-sub">@lawyercyberry</span></div></a>
+    <a href="mailto:shibin.r.offi@gmail.com" class="clink rv" style="--cl:#D14836"><div class="cl-ico">✉</div><div><span class="cl-txt">Email</span><span class="cl-sub">shibin.r.offi@gmail.com</span></div></a>
+  </div>
+  <div class="status-pills rv" style="margin-top:24px">
+    <span class="spill spill-g"><span class="spill-dot"></span>Bug Bounty — Open</span>
+    <span class="spill spill-r"><span class="spill-dot"></span>Red Team Collab — Open</span>
+    <span class="spill spill-y"><span class="spill-dot"></span>Hire Me — Available</span>
+    <span class="spill spill-p"><span class="spill-dot"></span>Tool Dev Collab — Open</span>
+  </div>
+</section>
+
+<!-- FOOTER -->
 <footer>
-  <p>☠ <span>LAWCY0FFICIAL</span> · Shibin R · Kerala, India · All activities on authorized systems only ☠</p>
-  <p style="margin-top:8px">Ethical hacker. Responsible disclosure. Always.</p>
+  <div class="f-name rv-s">SHIBIN R</div>
+  <div class="f-sub rv">Offensive Penetration Tester · Cybersecurity Researcher · Ethical Hacker · Bug Bounty Hunter</div>
+  <div class="f-links rv">
+    <a href="https://linkedin.com/in/shibin-0fficial" target="_blank">LinkedIn</a>
+    <a href="https://github.com/lawcy0fficial" target="_blank">GitHub</a>
+    <a href="https://youtube.com/@lawyercyberry" target="_blank">YouTube</a>
+    <a href="mailto:shibin.r.offi@gmail.com">Email</a>
+  </div>
+  <div class="f-copy rv">☠ Ethical hacker. Responsible disclosure. All activities on authorized systems only. ☠</div>
 </footer>
 
 <script>
-const canvas=document.getElementById('matrix');
-const ctx=canvas.getContext('2d');
-canvas.width=window.innerWidth;canvas.height=window.innerHeight;
-window.addEventListener('resize',()=>{canvas.width=window.innerWidth;canvas.height=window.innerHeight});
-const cols=Math.floor(canvas.width/16);const drops=Array(cols).fill(1);
-function drawMatrix(){
-  ctx.fillStyle='rgba(0,0,0,0.05)';ctx.fillRect(0,0,canvas.width,canvas.height);
-  ctx.fillStyle='#00ff41';ctx.font='14px JetBrains Mono';
+/* ══════════════════════════════════════
+   CUSTOM CURSOR
+══════════════════════════════════════ */
+const cur=document.getElementById('cur'),curT=document.getElementById('curT');
+let mx=0,my=0,tx=0,ty=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+setInterval(()=>{tx+=(mx-tx)*.15;ty+=(my-ty)*.15;curT.style.left=tx+'px';curT.style.top=ty+'px'},16);
+document.querySelectorAll('a,button,.tool,.stag,.acard,.pcard,.ccard,.stat').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.transform='translate(-50%,-50%) scale(2.5)';cur.style.borderColor='#fff'});
+  el.addEventListener('mouseleave',()=>{cur.style.transform='translate(-50%,-50%) scale(1)';cur.style.borderColor='var(--g)'});
+});
+
+/* ══════════════════════════════════════
+   SCROLL PROGRESS
+══════════════════════════════════════ */
+window.addEventListener('scroll',()=>{
+  const pct=(window.scrollY/(document.body.scrollHeight-window.innerHeight))*100;
+  document.getElementById('pgbar').style.width=pct+'%';
+});
+
+/* ══════════════════════════════════════
+   MATRIX RAIN
+══════════════════════════════════════ */
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');
+function rsz(){cv.width=window.innerWidth;cv.height=window.innerHeight}rsz();
+window.addEventListener('resize',rsz);
+const chars='SHIBINR☠01001101アイウエオカキクケコサシスセソHACKBREAKCHAATHANMINNAL';
+let drops=[];
+function initDrops(){drops=Array(Math.floor(cv.width/16)).fill(1)}
+initDrops();window.addEventListener('resize',initDrops);
+setInterval(()=>{
+  cx.fillStyle='rgba(0,0,0,.053)';cx.fillRect(0,0,cv.width,cv.height);
+  cx.font='13px JetBrains Mono';
   drops.forEach((y,i)=>{
-    const c=String.fromCharCode(33+Math.random()*93);
-    ctx.fillText(c,i*16,y*16);
-    if(y*16>canvas.height&&Math.random()>0.975)drops[i]=0;
+    const c=chars[Math.floor(Math.random()*chars.length)];
+    const alpha=Math.random()>.5?1:.4;
+    cx.fillStyle=`rgba(0,255,65,${alpha})`;
+    cx.fillText(c,i*16,y*16);
+    if(y*16>cv.height&&Math.random()>.975)drops[i]=0;
     drops[i]++;
   });
+},55);
+
+/* ══════════════════════════════════════
+   FLOATING PARTICLES
+══════════════════════════════════════ */
+const pc=document.getElementById('particles'),pctx=pc.getContext('2d');
+pc.width=window.innerWidth;pc.height=window.innerHeight;
+window.addEventListener('resize',()=>{pc.width=window.innerWidth;pc.height=window.innerHeight});
+const pts=Array.from({length:60},()=>({
+  x:Math.random()*window.innerWidth,y:Math.random()*window.innerHeight,
+  vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,
+  r:Math.random()*1.5+.5,op:Math.random()*.4+.1,
+  col:['#00ff41','#00d4ff','#9400d3','#ff2d2d','#ffd700'][Math.floor(Math.random()*5)]
+}));
+(function animPts(){
+  pctx.clearRect(0,0,pc.width,pc.height);
+  pts.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0)p.x=pc.width;if(p.x>pc.width)p.x=0;
+    if(p.y<0)p.y=pc.height;if(p.y>pc.height)p.y=0;
+    pctx.beginPath();pctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    pctx.fillStyle=p.col;pctx.globalAlpha=p.op;pctx.fill();
+  });
+  pctx.globalAlpha=1;requestAnimationFrame(animPts);
+})();
+
+/* ══════════════════════════════════════
+   TYPEWRITER
+══════════════════════════════════════ */
+const cmds=['./chaathan.py -d target.com --fast','nmap -sV -sC --script vuln target.com','sqlmap -u "https://target.com?id=1" --dbs --level=5','nuclei -t cves/ -u target.com -silent','python3 lx-bot.py --mode full-recon','./lx-dork.py --cat exposed-databases','burpsuite --project hunt.burp --extension LawCybug-PRO','14 certs. 6 tools. 100+ in arsenal.'];
+let li=0,ci=0,del=false,tw=document.getElementById('tw');
+function typeIt(){
+  if(!del){
+    if(ci<cmds[li].length){tw.textContent=cmds[li].slice(0,++ci);setTimeout(typeIt,48)}
+    else{del=true;setTimeout(typeIt,2200)}
+  } else {
+    if(ci>0){tw.textContent=cmds[li].slice(0,--ci);setTimeout(typeIt,22)}
+    else{del=false;li=(li+1)%cmds.length;setTimeout(typeIt,500)}
+  }
+}typeIt();
+
+const cmds2=['./lx-dork.py --cat exposed-configs','corsy -u https://target.com -H "Origin: evil.com"','frida -U -l hook.js com.target.app','nuclei -t misconfigurations/ -u target.com'];
+let l2=0,c2=0,d2=false,tw2=document.getElementById('tw2');
+function typeIt2(){
+  if(!d2){
+    if(c2<cmds2[l2].length){tw2.textContent=cmds2[l2].slice(0,++c2);setTimeout(typeIt2,55)}
+    else{d2=true;setTimeout(typeIt2,2600)}
+  } else {
+    if(c2>0){tw2.textContent=cmds2[l2].slice(0,--c2);setTimeout(typeIt2,25)}
+    else{d2=false;l2=(l2+1)%cmds2.length;setTimeout(typeIt2,400)}
+  }
+}setTimeout(typeIt2,1800);
+
+/* ══════════════════════════════════════
+   COUNTER ANIMATION
+══════════════════════════════════════ */
+function animCount(el,target){
+  let s=0;const dur=2000,step=14;
+  function inc(){s+=step;const p=Math.min(s/dur,1);const e=1-Math.pow(1-p,3);
+    const v=Math.round(target*e);
+    el.textContent=v+(target>=40?'+':'');
+    if(p<1)setTimeout(inc,step);
+  }inc();
 }
-setInterval(drawMatrix,50);
 
-const lines=[
-  '.',
-  'Targets change. Payloads evolve. But the mission stays the same: find what’s hidden, fix what’s broken.',
-  'A bounty isn’t a prize. It’s proof that security is a shared responsibility.',
-  'Every report I file is a handshake between hacker and enterprise.',
-  'Recon is the art of asking the right questions. Exploitation is answering them.',
-  'Firewalls aren’t barriers — they’re puzzles. And every puzzle has a solution waiting to be found.',
-  'Exploits aren’t weapons. They’re lessons in resilience, teaching systems how to defend themselves.',
-  'Enumeration is patience embodied. It’s the art of seeing what others overlook.',
-  'Bug bounty isn’t about breaking code. It’s about building trust, one disclosure at a time.',
-  'Ethics aren’t my shield. They’re my compass, guiding every exploit I test.',
-  'I don’t chase fame. I chase fixes — because security is measured in impact, not applause.'
-];
+/* ══════════════════════════════════════
+   RADAR CHART
+══════════════════════════════════════ */
+function drawRadar(){
+  const canvas=document.getElementById('radarCanvas');
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width,H=canvas.height,cx=W/2,cy=H/2,R=Math.min(W,H)/2-40;
+  const labels=['WebApp','OWASP','Subdomain','Android','OSINT','RedTeam','Network','Python','ToolEng','BugBounty','Exploit','CloudSec','Mobile','Malware','Wireless','AI','DarkWeb','SocEng'];
+  const vals=[100,100,100,100,95,95,95,90,90,90,85,80,80,80,80,80,85,85];
+  const N=labels.length;
+  ctx.clearRect(0,0,W,H);
+  // grid rings
+  for(let r=1;r<=5;r++){
+    ctx.beginPath();
+    for(let i=0;i<N;i++){
+      const a=(i/N)*Math.PI*2-Math.PI/2;
+      const x=cx+Math.cos(a)*R*(r/5);const y=cy+Math.sin(a)*R*(r/5);
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.closePath();ctx.strokeStyle='#1a1a1a';ctx.lineWidth=1;ctx.stroke();
+  }
+  // spokes
+  for(let i=0;i<N;i++){
+    const a=(i/N)*Math.PI*2-Math.PI/2;
+    ctx.beginPath();ctx.moveTo(cx,cy);
+    ctx.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);
+    ctx.strokeStyle='#141414';ctx.lineWidth=1;ctx.stroke();
+  }
+  // fill polygon (animated)
+  let prog=0;
+  function animate(){
+    ctx.clearRect(0,0,W,H);
+    // redraw grid
+    for(let r=1;r<=5;r++){
+      ctx.beginPath();
+      for(let i=0;i<N;i++){
+        const a=(i/N)*Math.PI*2-Math.PI/2;
+        const x=cx+Math.cos(a)*R*(r/5);const y=cy+Math.sin(a)*R*(r/5);
+        i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+      }
+      ctx.closePath();ctx.strokeStyle='#181818';ctx.lineWidth=1;ctx.stroke();
+    }
+    for(let i=0;i<N;i++){
+      const a=(i/N)*Math.PI*2-Math.PI/2;
+      ctx.beginPath();ctx.moveTo(cx,cy);
+      ctx.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);
+      ctx.strokeStyle='#141414';ctx.lineWidth=1;ctx.stroke();
+    }
+    // data polygon
+    const ease=1-Math.pow(1-Math.min(prog/80,1),3);
+    ctx.beginPath();
+    for(let i=0;i<N;i++){
+      const a=(i/N)*Math.PI*2-Math.PI/2;
+      const v=(vals[i]/100)*ease;
+      const x=cx+Math.cos(a)*R*v;const y=cy+Math.sin(a)*R*v;
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.closePath();
+    ctx.fillStyle='rgba(0,255,65,0.08)';ctx.fill();
+    ctx.strokeStyle='#00ff41';ctx.lineWidth=1.5;
+    ctx.shadowColor='#00ff41';ctx.shadowBlur=8;ctx.stroke();ctx.shadowBlur=0;
+    // points
+    for(let i=0;i<N;i++){
+      const a=(i/N)*Math.PI*2-Math.PI/2;
+      const v=(vals[i]/100)*ease;
+      const x=cx+Math.cos(a)*R*v;const y=cy+Math.sin(a)*R*v;
+      ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);
+      ctx.fillStyle=vals[i]>=95?'#00ff41':vals[i]>=85?'#ffd700':'#ff6b00';
+      ctx.fill();
+    }
+    // labels
+    ctx.shadowBlur=0;ctx.font='8px JetBrains Mono';ctx.fillStyle='#444';ctx.textAlign='center';
+    for(let i=0;i<N;i++){
+      const a=(i/N)*Math.PI*2-Math.PI/2;
+      const x=cx+Math.cos(a)*(R+16);const y=cy+Math.sin(a)*(R+16)+3;
+      ctx.fillText(labels[i],x,y);
+    }
+    if(prog<80)requestAnimationFrame(()=>{prog++;animate()});
+  }animate();
+}
+drawRadar();
 
-let li=0,ci=0,tw=document.getElementById('typewriter');
-function type(){
-  if(ci<lines[li].length){tw.textContent=lines[li].slice(0,++ci);setTimeout(type,55)}
-  else setTimeout(()=>{ci=0;li=(li+1)%lines.length;type()},2200);
-}type();
+/* ══════════════════════════════════════
+   INTERSECTION OBSERVER
+══════════════════════════════════════ */
+const ob=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(!e.isIntersecting)return;
+    e.target.classList.add('vi');
+    e.target.querySelectorAll('.bar-f').forEach(b=>{b.style.width=b.dataset.w+'%'});
+    e.target.querySelectorAll('[data-count]').forEach(el=>animCount(el,+el.dataset.count));
+    ob.unobserve(e.target);
+  });
+},{threshold:0.08});
+document.querySelectorAll('.rv,.rv-l,.rv-r,.rv-s').forEach(el=>ob.observe(el));
 
-const observer=new IntersectionObserver(entries=>{
-  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');
-    e.target.querySelectorAll('.bar-fill').forEach(b=>{b.style.width=b.dataset.w+'%'});
-  }});
-},{threshold:0.1});
-document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+/* REDUCED MOTION */
+if(matchMedia('(prefers-reduced-motion:reduce)').matches){
+  document.querySelectorAll('.rv,.rv-l,.rv-r,.rv-s').forEach(el=>{el.style.opacity=1;el.style.transform='none'});
+  document.querySelectorAll('.bar-f').forEach(b=>{b.style.transition='none';b.style.width=b.dataset.w+'%'});
+}
 </script>
 </body>
 </html>
